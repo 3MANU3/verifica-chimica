@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verifica acidi e basi</title>
+<meta name="claude:search" content="Corso interattivo per preparare una verifica di chimica su acidi e basi: pH, Ka e Kb, idrolisi salina, tamponi e titolazioni. Lezioni brevi con spiegazioni, quiz a scelta multipla ed esercizi del libro da risolvere passo per passo con controllo della risposta e indizi, più allenamento infinito con esercizi generati e una verifica di prova. Stile striscia di indicatore universale del pH.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study coach: short sentences, one idea at a time, encouraging but exact
+   IDEA a universal-indicator pH strip: lessons are colour stops from acid red to base violet, progress fills the strip
+   PICTURE the lesson map as a stepped strip of 9 stops; inside a lesson the exercise card is the picture
+   COLOUR white ground, near-black ink, indicator spectrum only; green = right, red = wrong
+   TYPE Sora titles and numbers, Inter text
+   LAYOUT home: title + strip map + day plan; lesson: one centred card column 720px, sticky progress strip; phone single column */
+:root{color-scheme:light;--bg:#ffffff;--ink:#16171a;--mut:#5d626c;--line:#e1e4ea;--box:#f5f6f8;--ok:#1f8a3a;--okb:#e9f7ec;--no:#c62828;--nob:#fdeceb;--hl:#fff3b8;--acc:#3c4fa5}
+@supports (color:light-dark(#fff,#000)){:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#16171a,#eceef2);--mut:light-dark(#5d626c,#a5abb6);--line:light-dark(#e1e4ea,#2c2f36);--box:light-dark(#f5f6f8,#1a1c20);--ok:light-dark(#1f8a3a,#6fd07f);--okb:light-dark(#e9f7ec,#16301c);--no:light-dark(#c62828,#ff7b7b);--nob:light-dark(#fdeceb,#3a1a1a);--hl:light-dark(#fff3b8,#3d3510);--acc:light-dark(#3c4fa5,#9fb0ff)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3.2vw,32px)}
+h3{font-size:20px}
+.strip{height:10px;background:linear-gradient(90deg,#d7191c,#f05a28,#f7a32b,#f2e33b,#7cc242,#2fa84f,#1f8fb3,#3c4fa5,#5b2a86)}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.lead{font-size:18px;color:var(--mut);max-width:64ch;margin:0}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:26px}
+.stop{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);min-height:150px}
+.stop:hover{border-color:var(--ink)}
+.stop:focus-visible{outline:3px solid #7cc242;outline-offset:2px}
+.stop .c{height:12px}
+.stop .in{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.stop .n{font-family:Sora,sans-serif;font-weight:700;font-size:15px;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.stop .t{font-family:Sora,sans-serif;font-weight:700;font-size:20px;line-height:1.15}
+.stop .d{font-size:14px;color:var(--mut)}
+.stop .st{margin-top:auto;font-size:14px;font-weight:600}
+.stop.done .st{color:var(--ok)}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px}
+.day{border-left:6px solid var(--c);padding:6px 0 6px 14px}
+.day b{font-family:Sora,sans-serif}
+.tip{background:var(--box);border-radius:12px;padding:14px 16px;margin-top:18px;font-size:15px}
+/* lesson */
+#lesson{display:none}
+body.inl #home{display:none}
+body.inl #lesson{display:block}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.top .row{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.back{all:unset;cursor:pointer;font-weight:600;padding:8px 10px;border-radius:8px;min-height:28px}
+.back:hover{background:var(--box)}
+.back:focus-visible{outline:3px solid #7cc242}
+.ltitle{font-family:Sora,sans-serif;font-weight:700;font-size:16px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cnt{font-size:14px;color:var(--mut);white-space:nowrap}
+.bar{max-width:760px;margin:8px auto 0;height:8px;border-radius:8px;background:var(--box);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d7191c,#f7a32b,#7cc242,#1f8fb3,#5b2a86);background-size:760px 100%;transition:width .3s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.stage{max-width:760px;margin:0 auto;padding:26px max(4vw,16px) 80px}
+.card{border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px);background:var(--bg)}
+.kind{font-size:14px;font-weight:700;color:var(--acc);margin-bottom:8px}
+.card h3{font-size:24px}
+.card p{margin:.6em 0}
+.q{font-size:18px;font-weight:600;margin:.2em 0 .8em}
+.f{font-family:Sora,sans-serif;font-weight:600;font-size:18px;background:var(--box);border-radius:10px;padding:10px 14px;display:inline-block;margin:6px 0}
+.key{background:var(--hl);padding:0 4px;border-radius:3px}
+.opts{display:grid;gap:10px;margin-top:10px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;min-height:48px;font-size:16.5px}
+.opt:hover{border-color:var(--ink)}
+.opt:focus-visible{outline:3px solid #7cc242;outline-offset:2px}
+.opt.r{border-color:var(--ok);background:var(--okb)}
+.opt.w{border-color:var(--no);background:var(--nob)}
+.opt[disabled]{cursor:default}
+.step{border-top:1px dashed var(--line);padding-top:14px;margin-top:14px}
+.step .sq{font-weight:600}
+.done-s{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.done-s .v{font-family:Sora,sans-serif;font-weight:700;color:var(--ok)}
+.done-s .v.s{color:var(--no)}
+.inrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+input{font:17px Inter,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px;flex:1 1 180px}
+input:focus{outline:3px solid #7cc242;outline-offset:1px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;font-weight:700;border-radius:10px;padding:12px 18px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:var(--bg)}
+.btn.g{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible{outline:3px solid #7cc242;outline-offset:2px}
+.fb{border-radius:10px;padding:10px 14px;margin-top:10px;font-size:15.5px}
+.fb.ok{background:var(--okb);border-left:5px solid var(--ok)}
+.fb.no{background:var(--nob);border-left:5px solid var(--no)}
+.fb.hi{background:var(--hl)}
+.nav2{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.unit{font-size:14px;color:var(--mut)}
+.res{font-family:Sora,sans-serif;font-size:clamp(56px,10vw,84px);font-weight:700;line-height:1}
+.mini{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:Sora,sans-serif;font-weight:600;font-size:18px;margin:10px 0}
+.mini span{background:var(--box);border-radius:8px;padding:6px 10px}
+.mini b{color:#d7191c}
+.scale{position:relative;height:34px;border-radius:8px;background:linear-gradient(90deg,#d7191c,#f05a28 14%,#f7a32b 28%,#f2e33b 43%,#7cc242 50%,#2fa84f 57%,#1f8fb3 71%,#3c4fa5 86%,#5b2a86);margin:10px 0 2px}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.acid{color:#d7191c;font-weight:700}.base{color:#5b2a86;font-weight:700}.neu{color:#2f8f3e;font-weight:700}
+:root[data-theme=dark] .base{color:#b79cff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .base{color:#b79cff}}
+section{border-top:1px solid var(--line)}
+.focus{margin-top:24px;border:2px solid var(--ink);border-radius:16px;padding:clamp(16px,3vw,24px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:end}
+@media(max-width:700px){.focus{grid-template-columns:minmax(0,1fr)}}
+.focus h3{margin:0 0 6px}.focus p{margin:0;color:var(--mut);font-size:15px}
+.frow{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.frow label{display:flex;flex-direction:column;font-size:14px;font-weight:600;gap:4px;flex:1 1 120px}
+select{font:16px Inter,sans-serif;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px}
+.today{font-size:14px;color:var(--mut);margin-top:6px}
+#fchip{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:20;display:none;align-items:center;gap:6px;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 6px 6px 16px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#fchip.on{display:flex}
+#fchip .tm{font-family:Sora,sans-serif;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;min-width:62px}
+#fchip .md{font-size:13px;opacity:.75;margin-right:4px}
+#fchip button{all:unset;cursor:pointer;font-size:14px;font-weight:700;padding:10px 12px;border-radius:999px;background:color-mix(in srgb,var(--bg) 18%,transparent)}
+#fchip button:focus-visible{outline:3px solid #7cc242}
+#ov{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px)}
+#ov.on{display:flex}
+#ov .card{max-width:520px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+#ov ul{padding-left:1.2em}
+.ask{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;display:none}
+body.can-ask .ask{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{all:unset;cursor:pointer;font-size:14px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:8px 12px}
+.chip:hover{border-color:var(--ink)}.chip:focus-visible{outline:3px solid #7cc242}
+.msg{white-space:pre-wrap;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:15.5px}
+.msg.u{background:var(--box);margin-left:15%}
+.msg.a{white-space:normal;background:color-mix(in srgb,#3c4fa5 10%,var(--bg));border-left:4px solid var(--acc);line-height:1.6}
+.msg.a p{margin:6px 0}.msg.a .h{font-weight:700;margin:12px 0 4px}
+.msg.a .st{display:flex;gap:10px;align-items:baseline;margin:6px 0}.msg.a .st>.n{flex:none;min-width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.msg.a .li{padding-left:16px;position:relative;margin:4px 0}.msg.a .li:before{content:"•";position:absolute;left:2px;color:var(--acc)}
+.msg.a .res{margin:10px 0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#7cc242 18%,var(--bg));font-weight:600}
+.fd{display:block;text-align:center;margin:10px 0;font-size:1.12em;overflow-x:auto;padding:4px 0}
+.mx{white-space:normal}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}
+.fr>span{padding:1px 4px;font-size:.92em}.fr>span:first-child{border-bottom:1.5px solid currentColor}
+.rt{white-space:nowrap}.rt>span{border-top:1.5px solid currentColor;padding:0 2px 0 1px;margin-left:1px}
+.fastt{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;margin-bottom:14px;font-size:15px;cursor:pointer}.fastt input{width:20px;height:20px}
+.navb{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.big{font-family:Sora,sans-serif;font-size:clamp(44px,9vw,64px);font-weight:700;line-height:1}
+
+#exam{display:none}body.inx #home{display:none}body.inx #exam{display:block}body.inx #lesson{display:none}
+#xs{max-width:820px}
+.xhead h2{margin-top:4px}
+.part{font-family:Sora,sans-serif;font-weight:700;font-size:20px;margin:30px 0 12px;padding:12px 16px;border-radius:12px;background:var(--box);border-left:6px solid var(--acc)}
+.ex{margin:14px 0}
+.exh{font-size:17px;margin-bottom:10px}
+.pts{color:var(--mut);font-size:14px;font-weight:600}
+.sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.sub.col{flex-direction:column;align-items:stretch}
+.sub .lab{font-weight:600}
+.sub.vf,.sub.cmp{align-items:flex-start;flex-wrap:nowrap}
+.sub.cmp{line-height:2.4}
+.iu{display:inline-flex;gap:6px;align-items:center;flex:1 1 200px;max-width:280px}.iu input.num{flex:1 1 auto;width:100%}
+.sub.cmp>.lab{margin-right:2px;flex:none}
+input.blank{display:inline-block;width:9.5em;min-height:38px;padding:4px 8px;margin:0 3px;font-size:16px;vertical-align:middle}
+textarea{font:16px/1.5 Inter,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;resize:vertical}
+textarea:focus{outline:3px solid #7cc242;outline-offset:1px}
+.vfbs{display:inline-flex;gap:6px;flex-wrap:wrap;flex:none}
+.vfb{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:8px;padding:7px 14px;font-weight:700;min-height:38px;display:inline-flex;align-items:center}
+.vfb:hover{border-color:var(--ink)}.vfb:focus-visible{outline:3px solid #7cc242}
+.vfb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vfb[disabled]{cursor:default}
+.mk{font-family:Sora,sans-serif;font-weight:700;margin-left:4px}.mk.y{color:var(--ok)}.mk.n{color:var(--no)}
+.xtools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:14.5px}
+.xaskb{display:none}body.can-ask .xaskb{display:inline-flex}
+.howbox:not(:empty){margin-top:12px;background:var(--box);border-radius:12px;padding:12px 16px}
+.howl{padding-left:1.2em;margin:4px 0}.howl li{margin:8px 0}
+.eask{margin-top:12px}
+.ovs{display:inline-flex;gap:6px;margin-left:4px}
+.xres table{margin:12px 0}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.card h3{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="strip"></div>
+
+<div id="home">
+<header class="band"><div class="wrap">
+<h1>Acidi e basi: impara facendo</h1>
+<p class="lead">10 lezioni brevi (la 0 è la lista da sapere a memoria). In ognuna: una spiegazione alla volta, una domanda subito dopo, poi gli esercizi del libro e quelli fatti in classe da risolvere <b>un passaggio alla volta</b>. Scrivi il numero, la pagina ti dice se è giusto e, se sbagli, ti dà un indizio. Alla fine di ogni lezione c'è l'allenamento infinito con esercizi nuovi.</p>
+<div class="focus" id="focusp">
+ <div><h3>Modalità concentrazione</h3><p>Scegli quanto dura il blocco e su cosa lavori. Durante il blocco il timer resta in basso a destra. Se smetti di rispondere per un po', la pagina ti richiama con gentilezza. Se ti arriva un pensiero, premi <b>Pensiero</b>, scrivilo e torna a studiare: lo rileggi in pausa.</p><div class="today" id="today"></div></div>
+ <div class="frow"><label>Durata<select id="fdur"><option value="15">15 min</option><option value="25" selected>25 min</option><option value="40">40 min</option></select></label><label>Obiettivo<select id="fles"></select></label><button class="btn" id="fgo">Inizia il blocco</button></div>
+</div>
+<div class="map" id="map"></div>
+<div class="days">
+ <div class="day" style="--c:#d7191c"><b>Giorno 1</b> · lezioni 0–4: la lista a memoria, le basi, pH, forti e deboli</div>
+ <div class="day" style="--c:#7cc242"><b>Giorno 2</b> · lezioni 5–7: Ka/Kb, idrolisi, tamponi</div>
+ <div class="day" style="--c:#5b2a86"><b>Giorno 3</b> · lezioni 8–9: titolazioni e verifica di prova</div>
+</div>
+<div class="tip"><b>Ti serve la calcolatrice del telefono girata in orizzontale</b> (ha i tasti <b>log</b> e <b>10ˣ</b>). Per scrivere 1,8·10⁻⁵ nelle risposte puoi scrivere <b>1,8e-5</b> oppure <b>1,8*10^-5</b>. Le risposte sono accettate con un piccolo margine di arrotondamento.</div>
+</div></header>
+
+<section class="band" id="bigino"><div class="wrap">
+<h2>Il bigino: tutte le formule in una tabella</h2>
+<div class="scroll"><table>
+<tr><th>Situazione</th><th>Formula</th></tr>
+<tr><td>Sempre (25 °C)</td><td>Kw = [H⁺][OH⁻] = 10⁻¹⁴ · pH + pOH = 14 · Ka·Kb = 10⁻¹⁴ · pKa + pKb = 14</td></tr>
+<tr><td>pH e concentrazione</td><td>pH = −log[H⁺] · [H⁺] = 10<sup>−pH</sup> · pOH = −log[OH⁻] · [OH⁻] = 10<sup>−pOH</sup></td></tr>
+<tr><td>Acido forte / base forte</td><td>[H⁺] = C · [OH⁻] = C × numero di OH (Ba(OH)₂, Ca(OH)₂ = 2)</td></tr>
+<tr><td>Acido debole</td><td>[H⁺] = √(Ka·C)</td></tr>
+<tr><td>Base debole</td><td>[OH⁻] = √(Kb·C)</td></tr>
+<tr><td>Ka o C dal pH</td><td>Ka = [H⁺]²/C · C = [H⁺]²/Ka (per le basi uguale con OH⁻ e Kb)</td></tr>
+<tr><td>Sale con catione acido (NH₄Cl)</td><td>[H⁺] = √(Kw/Kb · C)</td></tr>
+<tr><td>Sale con anione basico (NaCN)</td><td>[OH⁻] = √(Kw/Ka · C)</td></tr>
+<tr><td>Sale acido debole + base debole</td><td>[H₃O⁺] = √(Kw · Ka/Kb) · acida se Ka &gt; Kb</td></tr>
+<tr><td>Tampone</td><td>pH = pKa + log(base/acido) · pOH = pKb + log(BH⁺/B)</td></tr>
+<tr><td>Titolazione</td><td>Cₜ·Vₜ = Cₓ·Vₓ · moli = M × V(L)</td></tr>
+</table></div>
+<p><b>Lista della prof da sapere a memoria</b>: acidi deboli CH₃COOH, HCN, HCOOH, H₂CO₃, H₃PO₄ · acidi forti HCl, HBr, H₂SO₄, HNO₃ · basi deboli NH₂OH, NH₃, CH₃NH₂, C₅H₅N, CO₃²⁻, HCO₃⁻ · basi forti Ba(OH)₂, Mg(OH)₂ e gli altri idrossidi.</p><p>Acidi forti: HCl, HBr, HI, HNO₃, H₂SO₄, HClO₄. Basi forti: idrossidi dei gruppi I e II (NaOH, KOH, LiOH, Ca(OH)₂, Ba(OH)₂). Ioni spettatori: Cl⁻, Br⁻, I⁻, NO₃⁻, ClO₄⁻, Na⁺, K⁺, Li⁺, Ca²⁺, Mg²⁺, Ba²⁺.</p>
+</div></section>
+</div>
+
+<div id="fchip" role="timer"><span class="md" id="fmd">studio</span><span class="tm" id="ftm">25:00</span><button id="fth">Pensiero</button><button id="fst" aria-label="Ferma il blocco">Stop</button></div>
+<div id="ov" role="dialog" aria-modal="true"><div class="card" id="ovc"></div></div>
+<div id="lesson">
+ <div class="top"><div class="row"><button class="back" id="back">← Lezioni</button><div class="ltitle" id="lt"></div><div class="cnt" id="cnt"></div></div><div class="bar"><i id="bar"></i></div></div>
+ <div class="stage"><div class="card" id="card" aria-live="polite"></div></div>
+</div>
+
+<div id="exam">
+ <div class="top"><div class="row"><button class="back" id="xback">← Lezioni</button><div class="ltitle" id="xt"></div><div class="cnt" id="xtm"></div></div></div>
+ <div class="stage" id="xs"></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const SU={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=n=>String(n).split('').map(c=>SU[c]||c).join('');
+const L10=Math.log10;
+function sci(x){if(!isFinite(x))return '—';if(x===0)return '0';let e=Math.floor(L10(Math.abs(x)));let m=Number((x/10**e).toPrecision(2));if(Math.abs(m)>=10){m/=10;e++}return m.toFixed(1).replace('.',',')+'·10'+sup(e)}
+const dec=(x,d=2)=>x.toFixed(d).replace('.',',');
+const nice=(x,k)=>k==='p'?dec(x,2):(Math.abs(x)>=0.01&&Math.abs(x)<1000?String(Number(x.toPrecision(3))).replace('.',','):sci(x));
+const cg=x=>x>=0.01&&x<100?x.toFixed(Math.max(2,1-Math.floor(L10(x)))).replace('.',','):sci(x);
+function parse(s){s=String(s).trim().replace(/\s+/g,'').replace(/,/g,'.').replace(/[−–⁻]/g,'-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c));if(!s)return NaN;let m=s.match(/^([+-]?[\d.]+)[·x×*]10\^?([+-]?\d+)$/i);if(m)return Number(m[1])*10**Number(m[2]);m=s.match(/^10\^([+-]?\d+)$/)||s.match(/^10([+-]\d+)$/);if(m)return 10**Number(m[1]);return Number(s)}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const r2=x=>Math.round(x*100)/100;
+
+/* card builders */
+const learn=(h,html)=>({k:'l',h,html});
+const mc=(q,o,why,src)=>({k:'m',q,o,why,src});
+const S=(q,a,k,h,x,u)=>({q,a,k:k||'r',h,x,u});
+const SM=(q,o,x)=>({q,o,x});
+const pr=(src,q,steps,end)=>({k:'p',src,q,steps,end});
+const HP='pH = −log[H⁺]. Sulla calcolatrice: −log(numero).';
+const HPO='pH + pOH = 14';
+const HH='[H⁺] = 10^(−pH): sulla calcolatrice 10ˣ con l\'esponente negativo.';
+const STRIP='<div class="scale"></div><div class="ticks"><span>0</span><span>acido</span><span>7</span><span>basico</span><span>14</span></div>';
+
+/* weak acids and bases (tabelle 21.4 e 21.5) */
+const WA=[{n:'CH₃COOH (acido acetico)',b:'CH₃COO⁻',s:'CH₃COONa',k:1.8e-5},{n:'HCOOH (acido formico)',b:'HCOO⁻',s:'HCOONa',k:1.8e-4},{n:'HF',b:'F⁻',s:'NaF',k:6.8e-4},{n:'HNO₂',b:'NO₂⁻',s:'KNO₂',k:4.5e-4},{n:'HCN',b:'CN⁻',s:'NaCN',k:6.2e-10},{n:'HClO',b:'ClO⁻',s:'NaClO',k:3.0e-8},{n:'CH₃CH₂COOH (acido propanoico)',b:'CH₃CH₂COO⁻',s:'CH₃CH₂COONa',k:1.34e-5},{n:'acido lattico',b:'lattato',s:'lattato di sodio',k:1.4e-4}];
+const WB=[{n:'NH₃',a:'NH₄⁺',s:'NH₄Cl',k:1.8e-5},{n:'N₂H₄ (idrazina)',a:'N₂H₅⁺',s:'N₂H₅Cl',k:1.7e-6},{n:'CH₃NH₂ (metilammina)',a:'CH₃NH₃⁺',s:'CH₃NH₃Cl',k:4.4e-4},{n:'C₅H₅N (piridina)',a:'C₅H₅NH⁺',s:'C₅H₅NHCl',k:1.7e-9},{n:'morfina',a:'H-Mor⁺',s:'cloruro di morfina',k:7.5e-7}];
+const CONC=[0.010,0.020,0.025,0.050,0.10,0.15,0.20,0.25,0.30,0.40,0.50];
+
+/* generators: each returns a problem card */
+const G={
+pH(){const t=ri(0,2);
+ if(t===0){const m=pick([1.0,2.0,2.5,3.2,4.6,5.0,6.3,7.8]),e=ri(2,12),h=m*10**-e,p=-L10(h);return pr('Allenamento',`In una soluzione [H⁺] = ${sci(h)} M. Calcola pH, pOH e [OH⁻].`,[S('pH =',p,'p',HP),S('pOH =',14-p,'p',HPO),S('[OH⁻] = 10⁻¹⁴ / [H⁺] =',1e-14/h,'r','Dividi 1e-14 per [H⁺].','','M')])}
+ if(t===1){const p=r2(rnd(1,13)),h=10**-p;return pr('Allenamento',`Una soluzione ha pH = ${dec(p)}. Calcola [H⁺], pOH e [OH⁻]. È acida o basica?`,[S('[H⁺] =',h,'r',HH,'','M'),S('pOH =',14-p,'p',HPO),S('[OH⁻] =',10**-(14-p),'r','[OH⁻] = 10^(−pOH)','','M'),SM('La soluzione è…',[p<7?'acida':'basica',p<7?'basica':'acida','neutra'])])}
+ const po=r2(rnd(1,13));return pr('Allenamento',`Una soluzione ha pOH = ${dec(po)}. Calcola [OH⁻], pH e [H⁺].`,[S('[OH⁻] =',10**-po,'r','[OH⁻] = 10^(−pOH)','','M'),S('pH =',14-po,'p',HPO),S('[H⁺] =',10**-(14-po),'r',HH,'','M')])},
+forti(){const t=ri(0,2);
+ if(t===0){const a=pick(['HCl','HNO₃','HBr','HClO₄']),c=pick([0.0010,0.0025,0.0050,0.010,0.020,0.030,0.050,0.10]);return pr('Allenamento',`Calcola il pH di una soluzione di ${a} ${cg(c)} M.`,[SM(`${a} è…`,['un acido forte: si ionizza al 100%','un acido debole: serve la Ka']),S('[H⁺] =',c,'r','Acido forte: [H⁺] = concentrazione.','','M'),S('pH =',-L10(c),'p',HP)])}
+ if(t===1){const b=pick([['NaOH',1],['KOH',1],['Ba(OH)₂',2],['Ca(OH)₂',2]]),c=pick([0.00035,0.0010,0.0025,0.0050,0.010,0.020,0.050]),o=c*b[1];return pr('Allenamento',`Calcola pOH e pH di una soluzione di ${b[0]} ${cg(c)} M.`,[S('[OH⁻] =',o,'r',b[1]===2?'Ogni formula libera 2 OH⁻: moltiplica per 2.':'Base forte: [OH⁻] = concentrazione.','','M'),S('pOH =',-L10(o),'p','pOH = −log[OH⁻]'),S('pH =',14+L10(o),'p',HPO)])}
+ const g=pick([0.40,1.0,2.0,4.0,6.0]),V=pick([0.250,0.500,1.00]),n=g/40.0,M=n/V;return pr('Allenamento',`Sciogli ${dec(g)} g di NaOH (40,0 g/mol) in acqua fino a ${String(V).replace('.',',')} L. Calcola il pH.`,[S('moli di NaOH =',n,'r','moli = grammi / massa molare','','mol'),S('[OH⁻] =',M,'r','M = moli / litri','','M'),S('pOH =',-L10(M),'p','pOH = −log[OH⁻]'),S('pH =',14+L10(M),'p',HPO)])},
+deboli(){if(Math.random()<.55){const a=pick(WA),c=pick([0.050,0.10,0.15,0.20,0.25,0.50]),x=Math.sqrt(a.k*c),ex=(-a.k+Math.sqrt(a.k*a.k+4*a.k*c))/2;return pr('Allenamento',`Calcola [H⁺] e pH di ${a.n} ${cg(c)} M (Ka = ${sci(a.k)}).`,[S('[H⁺] = √(Ka·C) =',[x,ex],'r','Moltiplica Ka per C, poi fai la radice.','','M'),S('pH =',[-L10(x),-L10(ex)],'p',HP)])}
+ const b=pick(WB),c=pick([0.010,0.050,0.10,0.20,0.25]),usep=Math.random()<.4,pk=r2(-L10(b.k)),K=usep?10**-pk:b.k,o=Math.sqrt(K*c),st=[];if(usep)st.push(S('Kb = 10^(−pKb) =',K,'r','Kb = 10^(−pKb)'));st.push(S('[OH⁻] = √(Kb·C) =',o,'r','Base debole: radice di Kb·C.','','M'),S('pOH =',-L10(o),'p','pOH = −log[OH⁻]'),S('pH =',14+L10(o),'p',HPO));return pr('Allenamento',`Calcola il pH di ${b.n} ${cg(c)} M (${usep?'pKb = '+dec(pk):'Kb = '+sci(b.k)}).`,st)},
+kab(){const t=ri(0,3);
+ if(t===0){const a=pick(WA);return pr('Allenamento',`${a.n} ha Ka = ${sci(a.k)}. Qual è la Kb della sua base coniugata ${a.b}? E il suo pKa?`,[S('Kb = Kw / Ka =',1e-14/a.k,'r','Kb = 10⁻¹⁴ / Ka'),S('pKa = −log Ka =',-L10(a.k),'p','pKa = −log Ka')])}
+ if(t===1){const pk=r2(rnd(2,10)),K=10**-pk;return pr('Allenamento',`Un acido ha pKa = ${dec(pk)}. Calcola Ka e il pKb della base coniugata. È più forte o più debole dell'acido acetico (pKa 4,74)?`,[S('Ka = 10^(−pKa) =',K,'r','Ka = 10^(−pKa)'),S('pKb = 14 − pKa =',14-pk,'p','pKa + pKb = 14'),SM('Rispetto all\'acido acetico è…',[pk<4.74?'più forte (pKa più piccolo)':'più debole (pKa più grande)',pk<4.74?'più debole':'più forte'])])}
+ const a=pick(WA.slice(0,4).concat(WA.slice(6))),c=pick([0.050,0.10,0.20,0.50]),p=r2(-L10(Math.sqrt(a.k*c))),h=10**-p;
+ if(t===2)return pr('Allenamento',`Una soluzione ${cg(c)} M di un acido debole HA ha pH = ${dec(p)}. Calcola la Ka.`,[S('[H⁺] = 10^(−pH) =',h,'r',HH,'','M'),S('Ka = [H⁺]² / C =',[h*h/c,h*h/(c-h)],'r','Eleva [H⁺] al quadrato e dividi per C.')]);
+ return pr('Allenamento',`Una soluzione di ${a.n} (Ka = ${sci(a.k)}) ha pH = ${dec(p)}. Qual è la concentrazione dell'acido?`,[S('[H⁺] =',h,'r',HH,'','M'),S('C = [H⁺]² / Ka =',[h*h/a.k,h*h/a.k+h],'r','Da Ka = [H⁺]²/C ricavi C = [H⁺]²/Ka.','','M')])},
+idrolisi(){const t=ri(0,2);
+ if(t===0){const s=pick([['NaCl','neutra','HCl forte + NaOH forte: nessuno ione reagisce'],['KNO₃','neutra','HNO₃ e KOH forti'],['KBr','neutra','HBr e KOH forti'],['CaCl₂','neutra','HCl e Ca(OH)₂ forti'],['NH₄Cl','acida','NH₄⁺ viene da NH₃ debole: NH₄⁺ ⇌ NH₃ + H⁺'],['NH₄NO₃','acida','NH₄⁺ è acido, NO₃⁻ spettatore'],['CH₃NH₃Cl','acida','CH₃NH₃⁺ viene dalla metilammina, debole'],['AlCl₃','acida','Al³⁺ idratato libera H⁺'],['NaCN','basica','CN⁻ viene da HCN debole: CN⁻ + H₂O ⇌ HCN + OH⁻'],['CH₃COONa','basica','CH₃COO⁻ viene dall\'acido acetico, debole'],['KF','basica','F⁻ viene da HF debole'],['KNO₂','basica','NO₂⁻ viene da HNO₂ debole'],['Na₂CO₃','basica','CO₃²⁻ viene da un acido debole'],['CH₃COONH₄','neutra','Ka acetico = Kb ammoniaca = 1,8·10⁻⁵'],['NH₄CN','basica','Ka(HCN) 6,2·10⁻¹⁰ &lt; Kb(NH₃) 1,8·10⁻⁵']]);return {k:'m',q:`Una soluzione di ${s[0]} è acida, basica o neutra?`,o:[s[1]].concat(['acida','basica','neutra'].filter(x=>x!==s[1])),why:s[2],src:'Allenamento'}}
+ const c=pick([0.050,0.10,0.15,0.20,0.25,0.40]);
+ if(t===1){const a=pick(WA),kb=1e-14/a.k,o=Math.sqrt(kb*c);return pr('Allenamento',`Calcola il pH di una soluzione di ${a.s} ${cg(c)} M (Ka di ${a.n} = ${sci(a.k)}).`,[SM('La soluzione è…',['basica: '+a.b+' è la base coniugata di un acido debole','acida','neutra']),S('Kb di '+a.b+' = Kw / Ka =',kb,'r','Kb = 10⁻¹⁴ / Ka'),S('[OH⁻] = √(Kb·C) =',o,'r','Radice di Kb per la concentrazione del sale.','','M'),S('pH =',14+L10(o),'p','Prima pOH = −log[OH⁻], poi pH = 14 − pOH.')])}
+ const b=pick(WB.slice(0,4)),ka=1e-14/b.k,h=Math.sqrt(ka*c);return pr('Allenamento',`Calcola il pH di una soluzione di ${b.s} ${cg(c)} M (Kb di ${b.n} = ${sci(b.k)}).`,[SM('La soluzione è…',['acida: '+b.a+' è l\'acido coniugato di una base debole','basica','neutra']),S('Ka di '+b.a+' = Kw / Kb =',ka,'r','Ka = 10⁻¹⁴ / Kb'),S('[H⁺] = √(Ka·C) =',h,'r','Radice di Ka per la concentrazione del sale.','','M'),S('pH =',-L10(h),'p',HP)])},
+tampone(){const P=pick([{a:'CH₃COOH',b:'CH₃COO⁻',k:1.8e-5},{a:'HCOOH',b:'HCOO⁻',k:1.8e-4},{a:'NH₄⁺',b:'NH₃',k:5.6e-10,kb:1.8e-5},{a:'CH₃CH₂COOH',b:'CH₃CH₂COO⁻',k:1.34e-5}]),pk=-L10(P.k),kt=P.kb?`Kb di NH₃ = ${sci(P.kb)}`:`Ka = ${sci(P.k)}`,pkS=P.kb?S('pKa di NH₄⁺ = 14 − pKb =',pk,'p','pKb = −log Kb, poi pKa = 14 − pKb.'):S('pKa = −log Ka =',pk,'p','pKa = −log Ka');
+ const A=pick([0.10,0.15,0.20,0.25,0.30,0.45]),B=pick([0.10,0.15,0.20,0.25,0.30,0.40]);
+ if(Math.random()<.5)return pr('Allenamento',`Un tampone contiene ${P.a} ${cg(A)} M e ${P.b} ${cg(B)} M (${kt}). Calcola il pH.`,[pkS,S('pH = pKa + log(base/acido) =',pk+L10(B/A),'p','La base è '+P.b+', l\'acido è '+P.a+'.')]);
+ const add=pick(['HCl','NaOH']),n=pick([0.010,0.020,0.050]),nb=add==='HCl'?B-n:B+n,na=add==='HCl'?A+n:A-n;
+ return pr('Allenamento',`In 1,00 L di tampone ci sono ${cg(A)} mol di ${P.a} e ${cg(B)} mol di ${P.b} (${kt}). Aggiungi ${cg(n)} mol di ${add}. Calcola il pH dopo l'aggiunta.`,[SM(add==='HCl'?'Chi reagisce con l\'H⁺ aggiunto?':'Chi reagisce con l\'OH⁻ aggiunto?',add==='HCl'?['la base '+P.b+', che diventa '+P.a,'l\'acido '+P.a]:['l\'acido '+P.a+', che diventa '+P.b,'la base '+P.b]),S('moli di '+P.b+' dopo =',nb,'r',add==='HCl'?'La base cala delle moli di HCl aggiunte.':'La base cresce delle moli di NaOH aggiunte.','','mol'),S('moli di '+P.a+' dopo =',na,'r',add==='HCl'?'L\'acido cresce delle moli aggiunte.':'L\'acido cala delle moli aggiunte.','','mol'),pkS,S('pH dopo =',pk+L10(nb/na),'p','pH = pKa + log(moli base / moli acido)')])},
+titolazione(){const t=ri(0,2);
+ if(t===0){const Vx=pick([10.0,20.0,25.0,50.0]),Ct=pick([0.100,0.120,0.150,0.200]),Vt=r2(rnd(8,40)),x=pick([['HCl','NaOH'],['NaOH','HCl'],['HNO₃','KOH']]);return pr('Allenamento',`${dec(Vx,1)} mL di ${x[0]} a concentrazione incognita sono neutralizzati da ${dec(Vt)} mL di ${x[1]} ${dec(Ct,3)} M. Qual è la concentrazione di ${x[0]}?`,[S('moli di '+x[1]+' usate =',Ct*Vt/1000,'r','moli = M × V in litri (dividi i mL per 1000).','','mol'),S('Cₓ = Cₜ·Vₜ / Vₓ =',Ct*Vt/Vx,'r','Al punto di equivalenza le moli sono uguali.','','M')])}
+ if(t===1){const Va=pick([20.0,25.0,30.0,50.0]),Ca=pick([0.10,0.15,0.20]),Vb=pick([10.0,15.0,20.0,35.0,40.0]),Cb=pick([0.10,0.20,0.25]),na=Ca*Va/1000,nb=Cb*Vb/1000;if(Math.abs(na-nb)<1e-6)return G.titolazione();const V=(Va+Vb)/1000,ex=Math.abs(na-nb)/V,pH=na>nb?-L10(ex):14+L10(ex);return pr('Allenamento',`Mescoli ${dec(Va,1)} mL di HCl ${cg(Ca)} M con ${dec(Vb,1)} mL di NaOH ${cg(Cb)} M. Calcola il pH.`,[S('moli di H⁺ =',na,'r','moli = M × V(L)','','mol'),S('moli di OH⁻ =',nb,'r','moli = M × V(L)','','mol'),SM('Chi avanza?',[na>nb?'H⁺ (acido in eccesso)':'OH⁻ (base in eccesso)',na>nb?'OH⁻':'H⁺','nessuno']),S('concentrazione di ciò che avanza (volume totale!) =',ex,'r','Sottrai le moli e dividi per la somma dei due volumi in litri.','','M'),S('pH =',pH,'p',na>nb?HP:'Prima il pOH, poi pH = 14 − pOH.')])}
+ const a=pick(WA.slice(0,2).concat(WA.slice(6,7))),Va=pick([20.0,25.0,40.0,50.0]),C=pick([0.100,0.200]),n=C*Va/1000,cA=n/(2*Va/1000),o=Math.sqrt(1e-14/a.k*cA);return pr('Allenamento',`Titoli ${dec(Va,1)} mL di ${a.n} ${dec(C,3)} M (Ka = ${sci(a.k)}) con NaOH ${dec(C,3)} M.`,[S('Volume di NaOH al punto di equivalenza =',Va,'r','Stessa concentrazione: servono gli stessi mL.','','mL'),S('pH a metà titolazione =',-L10(a.k),'p','A metà c\'è tanto acido quanto base coniugata: pH = pKa.'),S('['+a.b+'] al punto di equivalenza =',cA,'r','Le moli di acido sono diventate base coniugata, in un volume doppio.','','M'),S('pH al punto di equivalenza =',14+L10(o),'p','Kb = Kw/Ka, [OH⁻] = √(Kb·C), poi pOH e pH.')])}
+};
+
+const MEMO=[['HCl','af'],['HBr','af'],['H₂SO₄','af'],['HNO₃','af'],['CH₃COOH','ad'],['HCN','ad'],['HCOOH','ad'],['H₂CO₃','ad'],['H₃PO₄','ad'],['NH₂OH','bd'],['NH₃','bd'],['CH₃NH₂','bd'],['C₅H₅N','bd'],['CO₃²⁻','bd'],['HCO₃⁻','bd'],['Ba(OH)₂','bf'],['Mg(OH)₂','bf']];
+const MEMX=[['HI','af'],['HClO₄','af'],['HF','ad'],['HNO₂','ad'],['HClO','ad'],['NaOH','bf'],['KOH','bf'],['LiOH','bf'],['Ca(OH)₂','bf'],['CH₃COO⁻','bd'],['CN⁻','bd'],['N₂H₄','bd']];
+const CAT={af:'acido forte',ad:'acido debole',bf:'base forte',bd:'base debole'};
+const WHY={af:'È nella lista corta degli acidi forti (HCl, HBr, HI, HNO₃, H₂SO₄, HClO₄): si ionizza al 100%, [H⁺] = C.',ad:'Non è nella lista degli acidi forti, quindi è debole: serve la Ka e la radice √(Ka·C).',bf:'È un idrossido di un metallo del gruppo I o II (metallo + OH): libera tutti gli OH⁻.',bd:'Contiene azoto (ammoniaca e simili) oppure è l\'anione di un acido debole: prende un po\' di H⁺ dall\'acqua, serve la Kb.'};
+const memQ=(x,src)=>({k:'m',q:`${x[0]} è…`,o:[CAT[x[1]]].concat(['acido forte','acido debole','base forte','base debole'].filter(c=>c!==CAT[x[1]])),why:WHY[x[1]],src});
+G.memo=()=>memQ(Math.random()<.65?pick(MEMO):pick(MEMX),'Allenamento · a memoria');
+const LESSONS=[
+{id:'mem',t:'Da sapere a memoria',d:'La lista della prof: acidi e basi forti e deboli',c:'#9a9a9a',gen:'memo',cards:[
+ learn('Perché impararli a memoria','<p>Ogni esercizio comincia sempre con la stessa domanda: <b>quello che ho nel becher è forte o debole?</b> Da lì scegli la formula:</p><div class="f">forte → [H⁺] = C (oppure [OH⁻] = C)</div><div class="f">debole → serve Ka o Kb → [H⁺] = √(Ka·C)</div><p>Se sbagli questo primo passo, sbagli tutto l\'esercizio. Per questo la prof vuole che la lista la sappiate a memoria.</p>'),
+ learn('La lista della prof','<div class="scroll"><table><tr><th>Acidi forti</th><th>Acidi deboli</th><th>Basi forti</th><th>Basi deboli</th></tr><tr><td>HCl<br>HBr<br>H₂SO₄<br>HNO₃</td><td>CH₃COOH<br>HCN<br>HCOOH<br>H₂CO₃<br>H₃PO₄</td><td>Ba(OH)₂<br>Mg(OH)₂<br>…</td><td>NH₂OH<br>NH₃<br>CH₃NH₂<br>C₅H₅N<br>CO₃²⁻<br>HCO₃⁻</td></tr></table></div><p>Il "…" delle basi forti sono gli altri idrossidi: NaOH, KOH, LiOH, Ca(OH)₂.</p>'),
+ learn('Trucchi per non sbagliare','<p><b>Acidi forti</b>: sono pochi, imparali come una filastrocca: <span class="key">HCl, HBr, HI, HNO₃, H₂SO₄, HClO₄</span>. <b>Tutti gli altri acidi sono deboli.</b></p><p><b>Basi forti</b>: <span class="key">metallo + (OH)</span>, cioè gli idrossidi dei gruppi I e II (Na, K, Li, Ca, Ba, Mg).</p><p><b>Basi deboli</b>: due famiglie. 1) Molecole con l\'<b>azoto N</b> e senza metallo (NH₃, NH₂OH, CH₃NH₂, C₅H₅N): l\'azoto ha una coppia di elettroni libera e prende un H⁺. 2) <b>Anioni di acidi deboli</b> (CO₃²⁻, HCO₃⁻, CH₃COO⁻, CN⁻).</p><p>Attenzione: HCO₃⁻ è anfotero, può fare anche da acido. Ma nella lista della prof sta tra le basi deboli.</p>'),
+ mc('HCN 0,10 M: come calcoli [H⁺]?',['HCN è debole: [H⁺] = √(Ka·C)','HCN è forte: [H⁺] = 0,10 M','Non si può calcolare'],'HCN non è nella lista degli acidi forti, quindi è debole.')
+].concat(shuf(MEMO).map(x=>memQ(x,'Lista della prof')))},
+{t:'Che cos\'è un acido',d:'Brønsted, Lewis, coppie coniugate, anfoteri, forza relativa',c:'#d7191c',gen:null,cards:[
+ learn('Acido e base secondo Brønsted-Lowry','<p>Immagina l\'H⁺ come una pallina che passa di mano. <span class="key">L\'acido dà la pallina, la base la prende.</span></p><div class="mini"><span>HCl</span>→ dà <b>H⁺</b> →<span>NH₃</span>⇒<span>Cl⁻ + NH₄⁺</span></div><p>Una reazione acido-base è quindi uno <b>scambio di protone</b> (H⁺ = protone). Arrhenius diceva una cosa più ristretta: acido = libera H⁺ in acqua, base = libera OH⁻ in acqua.</p>'),
+ mc('In HCOOH + H₂O ⇌ HCOO⁻ + H₃O⁺, chi fa da acido a sinistra?',['HCOOH','H₂O','HCOO⁻','H₃O⁺'],'HCOOH perde un H⁺ e diventa HCOO⁻: ha dato la pallina, quindi è l\'acido. H₂O la prende e diventa H₃O⁺: è la base.'),
+ learn('Coppie coniugate','<p>Quando un acido perde l\'H⁺ diventa la sua <b>base coniugata</b>. Le due specie differiscono di <b>un solo H⁺</b>: quella con l\'H in più è l\'acido.</p><div class="mini"><span>HCOOH</span>acido ⇄ base<span>HCOO⁻</span></div><div class="mini"><span>H₃O⁺</span>acido ⇄ base<span>H₂O</span></div><p>Trucco: per la base coniugata <b>togli un H e aggiungi una carica −</b>. Per l\'acido coniugato <b>aggiungi un H e una carica +</b>.</p>'),
+ mc('Qual è la base coniugata di HNO₂?',['NO₂⁻','H₂NO₂⁺','NO₂','HNO₃'],'Togli un H⁺: HNO₂ → NO₂⁻.','Fissa i concetti p. 541'),
+ mc('Qual è l\'acido coniugato di NH₃?',['NH₄⁺','NH₂⁻','N₂H₄','NH₃⁺'],'Aggiungi un H⁺: NH₃ → NH₄⁺.','Fissa i concetti p. 541'),
+ mc('In H₂PO₄⁻ + CO₃²⁻ ⇌ HPO₄²⁻ + HCO₃⁻ quali sono le coppie coniugate?',['H₂PO₄⁻/HPO₄²⁻ e HCO₃⁻/CO₃²⁻','H₂PO₄⁻/CO₃²⁻ e HPO₄²⁻/HCO₃⁻','H₂PO₄⁻/HCO₃⁻ e HPO₄²⁻/CO₃²⁻'],'Le coppie hanno lo stesso "scheletro" (PO₄ con PO₄, CO₃ con CO₃) e differiscono di un H.','Es. 11c p. 563'),
+ learn('Acidi e basi di Lewis','<p>Lewis guarda gli <b>elettroni</b> invece del protone:</p><p><span class="key">Acido di Lewis = accetta una coppia di elettroni. Base di Lewis = dona una coppia di elettroni.</span> Si forma un <b>legame covalente di coordinazione</b> (dativo).</p><div class="mini"><span>NH₃</span>dona la coppia →<span>BF₃</span>⇒<span>H₃N–BF₃</span></div><p>Acidi di Lewis: molecole a cui mancano elettroni (BF₃), H⁺, molecole con doppi legami (CO₂), atomi del 3° periodo (SO₂), cationi metallici (Cu²⁺, Al³⁺). Basi di Lewis: chi ha coppie libere (NH₃, H₂O, OH⁻, F⁻, O²⁻).</p><p>Collegamento: <b>donare un protone = accettare una coppia di elettroni</b>. Per questo Lewis comprende Brønsted.</p>'),
+ mc('Secondo Lewis, BF₃ è…',['un acido: accetta una coppia di elettroni','una base: dona una coppia di elettroni','né acido né base'],'Al boro mancano 2 elettroni per l\'ottetto: accetta la coppia di NH₃.','Es. 21 p. 563'),
+ mc('Lo ione F⁻ secondo Lewis è…',['una base','un acido'],'Ha coppie di elettroni libere che può donare.','Es. 26 p. 564'),
+ learn('Anfotero e anfiprotico','<p><b>Anfiprotico</b> = può sia dare sia prendere un H⁺. <b>Anfotero</b> = reagisce sia con gli acidi sia con le basi. Ogni anfiprotico è anfotero.</p><p>Esempi: H₂O, HCO₃⁻, HSO₄⁻, H₂PO₄⁻, HPO₄²⁻, HS⁻ (hanno un H da dare e una carica o coppia per prenderne uno).</p><div class="mini"><span>HCO₃⁻ + OH⁻ → CO₃²⁻ + H₂O</span></div><div class="mini"><span>HCO₃⁻ + H₃O⁺ → H₂CO₃ + H₂O</span></div><p>Arrhenius, equazioni della neutralizzazione: molecolare HNO₃ + KOH → KNO₃ + H₂O; ionica netta (togli gli spettatori K⁺ e NO₃⁻): <b>H⁺ + OH⁻ → H₂O</b>.</p>'),
+ mc('Quale di queste specie è anfiprotica?',['HCO₃⁻','Cl⁻','Na⁺','CO₃²⁻'],'HCO₃⁻ può perdere l\'H (→ CO₃²⁻) o prenderne uno (→ H₂CO₃).','Es. 7 p. 563'),
+ learn('Forza relativa','<p><span class="key">Più un acido è forte, più la sua base coniugata è debole.</span> HCl è fortissimo, quindi Cl⁻ non riprende mai l\'H⁺.</p><p>Un equilibrio acido-base è spostato verso il lato dove stanno <b>l\'acido e la base più deboli</b>.</p><p>Per confrontare: Ka più grande o pKa più piccolo = acido più forte.</p>'),
+ mc('L\'acido acetico è più debole dell\'acido nitroso HNO₂. Quale base è più forte?',['CH₃COO⁻','NO₂⁻'],'Acido più debole → base coniugata più forte.','Es. 15 p. 563'),
+ mc('CN⁻ è una base più forte di ClO⁻. Quale acido è più forte?',['HClO','HCN'],'Base più forte → acido coniugato più debole, quindi HCN è più debole e HClO più forte.','Es. 14 p. 563'),
+ mc('pKa di HCN = 9,21, pKa di HF = 3,17. Quale base è più forte tra CN⁻ e F⁻?',['CN⁻','F⁻'],'HCN ha pKa più grande, quindi è l\'acido più debole: la sua base CN⁻ è la più forte.','Es. 66 p. 565'),
+ mc('HClO + H₂O ⇌ H₃O⁺ + ClO⁻ è spostato nettamente a sinistra. Quale acido è più forte?',['H₃O⁺','HClO'],'L\'equilibrio va verso i più deboli: a sinistra c\'è HClO, quindi HClO è il più debole e H₃O⁺ il più forte.','Es. 16 p. 563')
+]},
+{t:'pH, pOH e Kw',d:'Dal numero al pH e ritorno',c:'#f05a28',gen:'pH',cards:[
+ learn('L\'acqua si ionizza un pochino','<p>Anche l\'acqua pura contiene pochissimi ioni: H₂O ⇌ H⁺ + OH⁻.</p><div class="f">Kw = [H⁺]·[OH⁻] = 1,0·10⁻¹⁴ (a 25 °C)</div><p>Nell\'acqua pura [H⁺] = [OH⁻] = 1,0·10⁻⁷ M. Se aggiungi un acido [H⁺] sale e [OH⁻] scende, ma il prodotto resta sempre 10⁻¹⁴. Quindi <span class="key">se conosci uno dei due, trovi l\'altro: [OH⁻] = 10⁻¹⁴ / [H⁺]</span>.</p>'),
+ learn('Il pH conta gli zeri','<p>I numeri come 0,0001 sono scomodi. Il pH li trasforma in numeri normali:</p><div class="f">pH = −log[H⁺]</div><p>Se [H⁺] = 10⁻³ allora pH = 3. Se [H⁺] = 10⁻⁹ allora pH = 9. Se il numero non è una potenza esatta (3,2·10⁻⁵) usi la calcolatrice: −log(3.2e-5) = 4,49.</p>'+STRIP+'<p><span class="acid">pH &lt; 7 acida</span> · <span class="neu">pH = 7 neutra</span> · <span class="base">pH &gt; 7 basica</span>. Allo stesso modo pOH = −log[OH⁻] e <span class="key">pH + pOH = 14</span>.</p>'),
+ pr('Prova','[H⁺] = 1,0·10⁻⁴ M. Quanto vale il pH?',[S('pH =',4,'p','Conta l\'esponente: 10⁻⁴.')]),
+ pr('Esempio 4 p. 553','In un lago [H⁺] = 3,2·10⁻⁵ M. Calcola pH e pOH.',[S('pH =',4.49,'p',HP,'−log(3,2·10⁻⁵) = 4,49: acido (pesci a rischio).'),S('pOH =',9.51,'p',HPO)]),
+ learn('Il contrario: dal pH alla concentrazione','<div class="f">[H⁺] = 10<sup>−pH</sup></div><p>Sulla calcolatrice: tasto 10ˣ, poi scrivi −8,14. Esempio: pH 8,14 → [H⁺] = 7,2·10⁻⁹ M. Uguale per gli OH⁻: [OH⁻] = 10<sup>−pOH</sup>.</p><p>Attenzione: se il pH cala di 1, [H⁺] diventa <b>10 volte</b> più grande (scala logaritmica).</p>'),
+ mc('Il succo di limone ha pH 2, una bibita pH 3. Quante volte più H⁺ ha il limone?',['10 volte','1,5 volte','100 volte','2 volte'],'1 unità di pH = un fattore 10.'),
+ pr('Es. 53a p. 565 (assegnato)','Una soluzione ha pOH = 8,26. Calcola [OH⁻], pH e [H⁺].',[S('[OH⁻] = 10^(−pOH) =',5.5e-9,'r','10ˣ con −8,26','','M'),S('pH = 14 − pOH =',5.74,'p',HPO),S('[H⁺] = 10^(−pH) =',1.82e-6,'r',HH,'','M')],'Fai allo stesso modo b) 10,25 → [OH⁻] 5,6·10⁻¹¹, [H⁺] 1,8·10⁻⁴; c) 4,65 → 2,2·10⁻⁵ e 4,5·10⁻¹⁰; d) 6,18 → 6,6·10⁻⁷ e 1,5·10⁻⁸; e) 9,70 → 2,0·10⁻¹⁰ e 5,0·10⁻⁵.'),
+ pr('Es. 52d p. 565','Una soluzione ha pH = 13,24. Calcola [H⁺] e [OH⁻].',[S('[H⁺] =',5.75e-14,'r',HH,'','M'),S('[OH⁻] =',0.174,'r','pOH = 14 − 13,24 = 0,76, poi 10^(−0,76).','','M')]),
+ mc('Nel sangue [H⁺] = 4,6·10⁻⁸ M. Il sangue è…',['leggermente basico','acido','neutro'],'4,6·10⁻⁸ è più piccolo di 10⁻⁷, quindi pH &gt; 7 (7,34).','Esempio 3 p. 549')
+]},
+{t:'Acidi e basi forti',d:'Si sciolgono tutti: [H⁺] = C',c:'#f7a32b',gen:'forti',cards:[
+ learn('Forte = si rompe tutto','<p>Un acido forte in acqua si ionizza al <b>100%</b>: ogni molecola diventa H⁺ + anione. Quindi <span class="key">[H⁺] = concentrazione dell\'acido</span>.</p><p><b>Acidi forti</b> da sapere: HCl, HBr, HI, HNO₃, H₂SO₄, HClO₄. <b>Basi forti</b>: idrossidi dei gruppi I e II, NaOH, KOH, LiOH, Ca(OH)₂, Ba(OH)₂.</p><div class="f">Acido forte: pH = −log C</div><div class="f">Base forte: pOH = −log C → pH = 14 − pOH</div><p>Attenzione: Ba(OH)₂ e Ca(OH)₂ hanno 2 OH, quindi [OH⁻] = 2 × C.</p>'),
+ pr('Es. 45 p. 564','Qual è [H⁺] in HNO₃ 0,030 M? Calcola [OH⁻] e il pH.',[S('[H⁺] =',0.030,'r','Acido forte: [H⁺] = C.','','M'),S('pH =',1.52,'p',HP),S('[OH⁻] = 10⁻¹⁴ / [H⁺] =',3.3e-13,'r','Kw / [H⁺]','','M')]),
+ pr('Es. 41b p. 564','Calcola pH, pOH, [H⁺] e [OH⁻] di Ba(OH)₂ 0,00035 M.',[S('[OH⁻] =',7.0e-4,'r','Ba(OH)₂ libera 2 OH⁻ per formula.','','M'),S('pOH =',3.15,'p','pOH = −log[OH⁻]'),S('pH =',10.85,'p',HPO),S('[H⁺] =',1.4e-11,'r','10⁻¹⁴ / [OH⁻]','','M')]),
+ pr('Es. 54 p. 565','Sciogli 6,0 g di NaOH (40,0 g/mol) in 1,00 L. Calcola [OH⁻], pOH, pH e [H⁺].',[S('moli di NaOH =',0.150,'r','moli = grammi / massa molare','','mol'),S('[OH⁻] =',0.150,'r','moli / litri','','M'),S('pOH =',0.82,'p','−log 0,150'),S('pH =',13.18,'p',HPO),S('[H⁺] =',6.6e-14,'r','10^(−13,18)','','M')]),
+ pr('Es. 55 p. 565','0,837 g di Ba(OH)₂ (171,3 g/mol) in un volume finale di 100 mL. Calcola [OH⁻], pH e pOH.',[S('moli di Ba(OH)₂ =',4.89e-3,'r','grammi / massa molare','','mol'),S('[Ba(OH)₂] =',0.0489,'r','100 mL = 0,100 L','','M'),S('[OH⁻] =',0.0977,'r','× 2','','M'),S('pOH =',1.01,'p','−log[OH⁻]'),S('pH =',12.99,'p',HPO)]),
+ pr('Es. 47 p. 565','Una soluzione di Ca(OH)₂ ha pH = 11,60. Qual è la concentrazione di Ca(OH)₂?',[S('pOH =',2.40,'p',HPO),S('[OH⁻] =',3.98e-3,'r','10^(−pOH)','','M'),S('[Ca(OH)₂] =',1.99e-3,'r','Ogni Ca(OH)₂ dà 2 OH⁻: dividi per 2.','','M')]),
+ pr('Es. 48 p. 565','Una soluzione di HCl ha pH = 2,50. Quanti grammi di HCl (36,46 g/mol) ci sono in 250 mL?',[S('[H⁺] =',3.16e-3,'r',HH,'','M'),S('moli in 250 mL =',7.9e-4,'r','M × 0,250 L','','mol'),S('grammi =',0.0288,'r','moli × massa molare','','g')])
+]},
+{t:'Acidi e basi deboli',d:'Ka, Kb e la radice',c:'#f2e33b',gen:'deboli',cards:[
+ learn('Debole = si rompe solo un po\'','<p>Un acido debole si ionizza solo in piccola parte. È un equilibrio:</p><div class="f">HA ⇌ H⁺ + A⁻ &nbsp; Ka = [H⁺][A⁻] / [HA]</div><p><b>Ka</b> (costante di ionizzazione acida) dice quanto è forte: <span class="key">Ka più grande = acido più forte; pKa = −log Ka più piccolo = acido più forte</span>. Per gli acidi deboli Ka &lt; 1.</p>'),
+ mc('Qual è l\'espressione della Ka di HNO₂?',['[H⁺][NO₂⁻] / [HNO₂]','[HNO₂] / ([H⁺][NO₂⁻])','[H⁺][NO₂⁻]','[H⁺] / [HNO₂]'],'Prodotti sopra, reagente sotto (l\'acqua non si scrive).','Es. 67 p. 565'),
+ mc('HA ha pKa 3,2 e HB ha pKa 4,1. Quale è più forte?',['HA','HB'],'pKa più piccolo = acido più forte.','Es. 69 p. 566'),
+ learn('La tabella e la scorciatoia','<p>Se l\'acido HA ha concentrazione C e se ne ionizza una quantità x:</p><div class="scroll"><table><tr><th></th><th>HA</th><th>H⁺</th><th>A⁻</th></tr><tr><td>inizio</td><td>C</td><td>0</td><td>0</td></tr><tr><td>variazione</td><td>−x</td><td>+x</td><td>+x</td></tr><tr><td>equilibrio</td><td>C − x ≈ C</td><td>x</td><td>x</td></tr></table></div><p>x è piccolissimo, quindi C − x ≈ C (vale se C è almeno 400 volte Ka). Allora Ka = x²/C e:</p><div class="f">[H⁺] = √(Ka · C)</div><p>Per una base debole è identico con OH⁻ e Kb: <b>[OH⁻] = √(Kb·C)</b>, poi pOH e pH = 14 − pOH.</p>'),
+ pr('Esempio 7 p. 560','Acido propanoico 0,10 M, Ka = 1,4·10⁻⁵. Calcola [H⁺] e pH.',[S('[H⁺] = √(Ka·C) =',1.18e-3,'r','√(1,4·10⁻⁵ × 0,10)','','M'),S('pH =',2.93,'p',HP,'Il libro arrotonda [H⁺] a 1,2·10⁻³ e scrive 2,92: va bene uguale.')]),
+ pr('Es. 83 p. 566','Acido lattico 0,150 M, Ka = 1,4·10⁻⁴. Concentrazioni delle specie e pH.',[S('[H⁺] = [lattato] =',4.58e-3,'r','√(Ka·C)','','M'),S('[acido lattico] all\'equilibrio ≈',0.145,'r','C − x = 0,150 − 0,0046','','M'),S('pH =',2.34,'p',HP)]),
+ learn('Se ti danno il pKb','<p>Prima trasformi: <b>Kb = 10^(−pKb)</b>. Poi come sempre. Scorciatoia utile: pOH = ½ (pKb − log C).</p>'),
+ pr('Es. 86 p. 566 (assegnato)','La piridina ha pKb = 8,82. Qual è il pH di una soluzione 0,20 M?',[S('Kb =',1.51e-9,'r','Kb = 10^(−8,82)'),S('[OH⁻] = √(Kb·C) =',1.74e-5,'r','√(1,51·10⁻⁹ × 0,20)','','M'),S('pOH =',4.76,'p','−log[OH⁻]'),S('pH =',9.24,'p',HPO)]),
+ pr('Es. 85 p. 566','La codeina ha pKb = 5,79. pH di una soluzione 0,020 M?',[S('Kb =',1.62e-6,'r','10^(−5,79)'),S('[OH⁻] =',1.80e-4,'r','√(Kb·C)','','M'),S('pH =',10.26,'p','pOH = 3,74, poi 14 − pOH')]),
+ pr('Es. 89 p. 566','Acido azotidrico HN₃ 0,15 M, Ka = 1,8·10⁻⁵. pH e percentuale ionizzata?',[S('[H⁺] =',1.64e-3,'r','√(Ka·C)','','M'),S('pH =',2.78,'p',HP),S('% ionizzata = [H⁺]/C × 100 =',1.1,'r','1,64·10⁻³ / 0,15 × 100','','%')])
+]},
+{t:'Ka, Kb e il contrario',d:'Ka·Kb = Kw, trovare K o C dal pH',c:'#7cc242',gen:'kab',cards:[
+ learn('La coppia coniugata è legata','<p>Per un acido e la sua base coniugata:</p><div class="f">Ka · Kb = Kw = 10⁻¹⁴ &nbsp; pKa + pKb = 14</div><p>Quindi se conosci la Ka di HF conosci anche la Kb di F⁻: Kb = 10⁻¹⁴ / Ka. Più grande Ka, più piccola Kb.</p>'),
+ pr('Es. 76 p. 566 (assegnato)','L\'acido lattico ha Ka = 1,4·10⁻⁴. Qual è la Kb dello ione lattato?',[S('Kb = Kw / Ka =',7.1e-11,'r','10⁻¹⁴ / 1,4·10⁻⁴')]),
+ pr('Es. 72 p. 566','HF ha Ka = 6,8·10⁻⁴. Qual è la Kb di F⁻?',[S('Kb =',1.5e-11,'r','10⁻¹⁴ / Ka')]),
+ pr('Es. 81 p. 566 (corretto in classe, 1/12)','L\'acido iodico HIO₃ ha pKa = 0,23.',[SM('Formula della base coniugata?',['IO₃⁻','HIO₃⁻','H₂IO₃⁺','IO₂⁻']),S('Kb della base coniugata =',1.7e-14,'r','pKb = 14 − 0,23 = 13,77, poi Kb = 10^(−13,77).'),SM('È una base più o meno forte dello ione acetato (Kb 5,6·10⁻¹⁰)?',['meno forte: Kb più piccola','più forte'])]),
+ mc('Es. 79 p. 566 (fatto in classe): qual è la reazione di ionizzazione di (CH₃)₂NH₂⁺?',['(CH₃)₂NH₂⁺ ⇌ H⁺ + (CH₃)₂NH','(CH₃)₂NH₂⁺ + H⁺ ⇌ (CH₃)₂NH₃²⁺','(CH₃)₂NH₂⁺ + H₂O ⇌ (CH₃)₂NH₃²⁺ + OH⁻'],'È un acido: perde un H⁺. Ka = [H⁺][(CH₃)₂NH] / [(CH₃)₂NH₂⁺]. Allo stesso modo HCOOH ⇌ H⁺ + HCOO⁻ e H₂PO₄⁻ ⇌ H⁺ + HPO₄²⁻.'),
+ mc('Es. 80b p. 566: come si ionizza la base SO₃²⁻ in acqua?',['SO₃²⁻ + H₂O ⇌ HSO₃⁻ + OH⁻','SO₃²⁻ ⇌ SO₂ + O²⁻','SO₃²⁻ + H₂O ⇌ H₂SO₃ + O²⁻'],'Una base prende un H⁺ dall\'acqua e lascia OH⁻. Kb = [HSO₃⁻][OH⁻] / [SO₃²⁻].'),
+ learn('Il giro al contrario','<p>Se ti danno il <b>pH</b> e ti chiedono la K o la concentrazione, rovesci la formula:</p><div class="f">Ka = [H⁺]² / C</div><div class="f">C = [H⁺]² / Ka</div><p>Sempre partendo da [H⁺] = 10^(−pH). Per le basi: [OH⁻] = 10^(−pOH), Kb = [OH⁻]²/C.</p>'),
+ pr('Es. 87 p. 566 (assegnato)','Una soluzione di acido acetico (Ka 1,8·10⁻⁵) ha pH = 2,54. Qual è la concentrazione dell\'acido?',[S('[H⁺] =',2.88e-3,'r',HH,'','M'),S('C = [H⁺]² / Ka =',[0.462,0.465],'r','(2,88·10⁻³)² / 1,8·10⁻⁵','','M')]),
+ pr('Es. 88 p. 566','Quante moli di NH₃ (Kb 1,8·10⁻⁵) servono per 500 mL di soluzione a pH 11,22?',[S('pOH =',2.78,'p',HPO),S('[OH⁻] =',1.66e-3,'r','10^(−pOH)','','M'),S('[NH₃] = [OH⁻]² / Kb =',0.153,'r','Formula al contrario con Kb.','','M'),S('moli in 0,500 L =',0.0765,'r','M × V','','mol')]),
+ pr('Es. 92 p. 566','Una soluzione 0,50 M di HCOOH ha pH 2,02. Calcola la Ka.',[S('[H⁺] =',9.55e-3,'r',HH,'','M'),S('Ka =',[1.82e-4,1.86e-4],'r','[H⁺]² / C')])
+]},
+{t:'Idrolisi salina',d:'Il sale è acido, basico o neutro?',c:'#2fa84f',gen:'idrolisi',cards:[
+ learn('Salificazione e idrolisi','<p><b>Salificazione</b>: acido + base → sale + acqua (la reazione che <i>forma</i> il sale).<br><b>Idrolisi</b>: gli ioni del sale reagiscono <i>con l\'acqua</i> e cambiano il pH.</p><p>La regola d\'oro: <span class="key">guarda da dove viene ogni ione. Lo ione figlio di qualcosa di debole reagisce con l\'acqua; quello figlio di qualcosa di forte è spettatore.</span></p><div class="scroll"><table><tr><th>Viene da</th><th>Esempio</th><th>pH</th></tr><tr><td>acido forte + base forte</td><td>NaCl, KBr</td><td class="neu">neutro</td></tr><tr><td>acido forte + base debole</td><td>NH₄Cl</td><td class="acid">acido</td></tr><tr><td>acido debole + base forte</td><td>NaCN, KNO₂</td><td class="base">basico</td></tr><tr><td>acido debole + base debole</td><td>NH₄CN</td><td>confronta Ka e Kb</td></tr></table></div><p>Spettatori: Cl⁻, Br⁻, I⁻, NO₃⁻, ClO₄⁻, Na⁺, K⁺, Li⁺, Ca²⁺, Mg²⁺, Ba²⁺.</p>'),
+ mc('KF 0,5 M è…',['basica','acida','neutra'],'F⁻ viene da HF (debole): F⁻ + H₂O ⇌ HF + OH⁻. K⁺ spettatore.','Es. 4b p. 593'),
+ mc('(NH₄)₂SO₄ 0,5 M è…',['acida','basica','neutra'],'NH₄⁺ viene da NH₃ (debole): NH₄⁺ ⇌ NH₃ + H⁺.','Es. 4c p. 593'),
+ mc('CsNO₃ 0,5 M è…',['neutra','acida','basica'],'HNO₃ forte e CsOH forte: nessuno ione reagisce.','Es. 4f p. 593'),
+ mc('KCN 0,5 M è…',['basica','acida','neutra'],'CN⁻ viene da HCN debole: libera OH⁻.','Es. 4d p. 593'),
+ mc('Di che colore diventa la cartina al tornasole in AlCl₃?',['rossa: Al³⁺ rende la soluzione acida','blu','resta gialla'],'I cationi piccoli e carichi (Al³⁺, Fe³⁺, Be²⁺) attirano gli elettroni dell\'acqua e liberano H⁺.','Es. 5 p. 593'),
+ mc('Il nitrato d\'ammonio NH₄NO₃ nel terreno…',['lo rende più acido','lo rende più basico','non cambia il pH'],'NH₄⁺ è acido, NO₃⁻ è spettatore.','Es. 6 p. 593'),
+ learn('Calcolare il pH di un sale','<p>Lo ione che reagisce è un acido o una base debole: la sua K la ricavi da quella del "genitore".</p><div class="f">Anione basico (CN⁻): Kb = Kw / Ka(HCN) → [OH⁻] = √(Kb·C)</div><div class="f">Catione acido (NH₄⁺): Ka = Kw / Kb(NH₃) → [H⁺] = √(Ka·C)</div><p>C è la concentrazione del sale.</p>'),
+ pr('Es. 8 p. 593','Calcola il pH di NaCN 0,20 M (Ka HCN = 6,2·10⁻¹⁰) e la concentrazione di HCN.',[SM('La soluzione è…',['basica: CN⁻ prende H⁺ dall\'acqua','acida','neutra']),S('Kb di CN⁻ =',1.6e-5,'r','10⁻¹⁴ / 6,2·10⁻¹⁰'),S('[OH⁻] = [HCN] =',1.8e-3,'r','√(Kb × 0,20)','','M'),S('pH =',11.25,'p','pOH = 2,75, poi 14 − pOH')]),
+ pr('Es. 11 p. 593 (assegnato)','Calcola il pH di N₂H₅Cl 0,10 M (Kb idrazina = 1,7·10⁻⁶).',[SM('La soluzione è…',['acida: N₂H₅⁺ è l\'acido coniugato di una base debole','basica','neutra']),S('Ka di N₂H₅⁺ =',5.9e-9,'r','Kw / Kb'),S('[H⁺] =',2.4e-5,'r','√(Ka × 0,10)','','M'),S('pH =',4.62,'p',HP)]),
+ pr('Es. 13 p. 593 (assegnato)','Il sale BHCl 0,15 M ha pH = 4,28. Qual è la Kb della base B?',[S('[H⁺] =',5.25e-5,'r',HH,'','M'),S('Ka di BH⁺ = [H⁺]² / C =',1.84e-8,'r','Formula al contrario.'),S('Kb di B = Kw / Ka =',5.4e-7,'r','10⁻¹⁴ / Ka')]),
+ pr('Es. 15 p. 593 (assegnato)','Il sale di sodio dell\'acido nicotinico 0,18 M ha pH = 9,05. Qual è la Ka dell\'acido nicotinico?',[S('pOH =',4.95,'p',HPO),S('[OH⁻] =',1.12e-5,'r','10^(−pOH)','','M'),S('Kb dell\'anione = [OH⁻]² / C =',7.0e-10,'r','Formula al contrario con le basi.'),S('Ka dell\'acido = Kw / Kb =',1.43e-5,'r','10⁻¹⁴ / Kb')]),
+ learn('Sale da acido debole + base debole','<p>Reagiscono tutti e due gli ioni: vince chi ha la K più grande. Confronta la <b>Ka dell\'acido di origine</b> con la <b>Kb della base di origine</b>:</p><p><span class="acid">acida se Ka &gt; Kb</span> · <span class="neu">neutra se Ka = Kb</span> · <span class="base">basica se Ka &lt; Kb</span></p><div class="f">[H₃O⁺] = √(Kw · Ka / Kb)</div><p>Esempio: CH₃COONH₄, Ka acetico = Kb ammoniaca = 1,8·10⁻⁵ → neutra.</p>'),
+ mc('BH⁺ ha pKa 5,00. Il sale BHY è leggermente basico. HY ha pKa maggiore o minore di 5,00?',['maggiore','minore'],'Basica ⇒ vince Y⁻: Kb(Y⁻) &gt; Ka(BH⁺) = 10⁻⁵ ⇒ Ka(HY) &lt; 10⁻⁹ ⇒ pKa(HY) &gt; 9.','Es. 16 p. 593 (assegnato)'),
+ mc('L\'acetato di idrazinio è leggermente acido. La Ka dell\'acido acetico è maggiore o minore della Kb dell\'idrazina?',['maggiore','minore'],'Acido ⇒ Ka &gt; Kb. Controllo: 1,8·10⁻⁵ &gt; 1,7·10⁻⁶.','Es. 7 p. 593')
+]},
+{t:'Tamponi',d:'Henderson-Hasselbalch e aggiunte di acido o base',c:'#1f8fb3',gen:'tampone',cards:[
+ learn('Che cos\'è un tampone','<p>È una soluzione che <b>resiste ai cambi di pH</b> se aggiungi piccole quantità di acido o base forte. È fatto da una <b>coppia coniugata</b> in quantità simili: acido debole + suo sale (CH₃COOH + CH₃COONa) oppure base debole + suo sale (NH₃ + NH₄Cl). Nel sangue: H₂CO₃/HCO₃⁻.</p><p>Funziona perché ognuno dei due "mangia" un nemico:</p><div class="mini"><span>H⁺ aggiunto + CH₃COO⁻ → CH₃COOH</span></div><div class="mini"><span>OH⁻ aggiunto + CH₃COOH → CH₃COO⁻ + H₂O</span></div>'),
+ mc('Quale coppia forma un tampone?',['HCOOH / HCOONa','CH₃COOH / HCl','HCl / NaCl','KOH / KCl'],'Serve un acido debole con la sua base coniugata. HCl è forte.','Es. 97 p. 597'),
+ learn('La formula','<div class="f">pH = pKa + log ( [base] / [acido] )</div><p>Puoi usare concentrazioni o moli (il volume si semplifica). Se base = acido, log 1 = 0 e <span class="key">pH = pKa</span>: lì il tampone è più efficiente. Diluire non cambia il pH, cambia solo quanto acido o base riesce ad assorbire.</p><p>Per NH₃/NH₄⁺: pKa di NH₄⁺ = 14 − pKb(NH₃) = 14 − 4,74 = 9,26. Oppure pOH = pKb + log([NH₄⁺]/[NH₃]).</p>'),
+ pr('Es. 20 p. 594','CH₃COOH 0,15 M e CH₃COO⁻ 0,25 M (Ka 1,8·10⁻⁵). pH?',[S('pKa =',4.74,'p','−log 1,8·10⁻⁵'),S('pH =',4.96,'p','4,74 + log(0,25 / 0,15)')]),
+ pr('Es. 22 p. 594','NH₃ 0,25 M e NH₄⁺ 0,45 M (Kb NH₃ 1,8·10⁻⁵). pH?',[S('pKa di NH₄⁺ =',9.26,'p','14 − pKb'),S('pH =',9.00,'p','9,26 + log(0,25 / 0,45): la base è NH₃.')]),
+ mc('Se diluisci un tampone con acqua, il suo pH…',['non cambia','sale','scende'],'Il rapporto base/acido resta uguale. Cala solo il potere tampone.'),
+ learn('Aggiungere acido o base forte','<p>Ricetta in 3 passi:</p><p>1. Calcola le <b>moli</b> di tutto (M × V in litri).<br>2. Fai reagire: l\'H⁺ aggiunto toglie moli alla base e le aggiunge all\'acido (l\'OH⁻ fa il contrario).<br>3. pH = pKa + log(moli base / moli acido).</p>'),
+ pr('Es. 26 p. 594 (fatto in classe oggi, 9/12)','Aggiungi 25,0 mL di HCl 0,10 M a 250 mL di tampone NH₃ 0,25 M + NH₄Cl 0,20 M. Come cambiano NH₃ e NH₄⁺? Che pH hai?',[S('moli di NH₃ iniziali =',0.0625,'r','0,25 × 0,250 L','','mol'),S('moli di NH₄⁺ iniziali =',0.050,'r','0,20 × 0,250 L','','mol'),S('moli di H⁺ aggiunte =',2.5e-3,'r','0,10 × 0,0250 L','','mol'),SM('Chi reagisce con l\'H⁺?',['NH₃, che diventa NH₄⁺','NH₄⁺']),S('moli di NH₃ dopo =',0.0600,'r','0,0625 − 0,0025','','mol'),S('moli di NH₄⁺ dopo =',0.0525,'r','0,0500 + 0,0025','','mol'),S('pH dopo =',9.32,'p','9,26 + log(0,0600 / 0,0525)')],'Prima il pH era 9,36: è sceso di appena 0,04. Le concentrazioni nel nuovo volume (275 mL) sono [NH₃] = 0,218 M e [NH₄⁺] = 0,191 M.'),
+ pr('Es. 28 p. 594','Aggiungi 0,050 mol di HCl a 1,00 L del tampone dell\'es. 20 (0,15 mol CH₃COOH, 0,25 mol CH₃COO⁻). Nuovo pH?',[S('moli di CH₃COO⁻ dopo =',0.20,'r','0,25 − 0,05','','mol'),S('moli di CH₃COOH dopo =',0.20,'r','0,15 + 0,05','','mol'),S('pH =',4.74,'p','Sono uguali: pH = pKa.')])
+]},
+{t:'Titolazioni',d:'Cₜ·Vₜ = Cₓ·Vₓ, mescolamenti e curva',c:'#3c4fa5',gen:'titolazione',cards:[
+ learn('Che cos\'è una titolazione','<p>Con la <b>buretta</b> aggiungi goccia a goccia una soluzione a concentrazione nota (<b>titolante</b>) a quella da scoprire (<b>da titolare</b>). <b>Punto di equivalenza</b>: moli di H⁺ = moli di OH⁻. <b>Punto finale</b>: l\'indicatore cambia colore; deve essere vicino al punto di equivalenza.</p><div class="f">Cₜ · Vₜ = Cₓ · Vₓ</div><p>(con reazione 1:1; con H₂SO₄ o Ba(OH)₂ conta 2 H⁺ o 2 OH⁻ per formula).</p>'),
+ pr('Es. 57 p. 565 (assegnato)','20,20 mL di HNO₃ reagiscono completamente con 300 mL di LiOH a pH 12,05. Molarità di HNO₃?',[S('pOH della LiOH =',1.95,'p',HPO),S('[OH⁻] =',0.0112,'r','10^(−1,95)','','M'),S('moli di OH⁻ in 300 mL =',3.37e-3,'r','M × 0,300 L','','mol'),S('[HNO₃] = moli / 0,02020 L =',0.167,'r','Stesse moli di H⁺, nel volume dell\'acido.','','M')]),
+ pr('Es. 56 p. 565','Quanti mL di KOH 0,100 M neutralizzano 300 mL di HCl a pH 2,25?',[S('[H⁺] =',5.62e-3,'r',HH,'','M'),S('moli di H⁺ =',1.69e-3,'r','× 0,300 L','','mol'),S('volume di KOH =',16.9,'r','moli / 0,100 M, poi in mL','','mL')]),
+ learn('Che pH c\'è al punto di equivalenza?','<div class="scroll"><table><tr><th>Titolazione</th><th>pH equivalenza</th><th>Perché</th></tr><tr><td>acido forte + base forte</td><td class="neu">= 7</td><td>resta solo NaCl</td></tr><tr><td>acido debole + base forte</td><td class="base">&gt; 7</td><td>resta la base coniugata (HCOO⁻)</td></tr><tr><td>base debole + acido forte</td><td class="acid">&lt; 7</td><td>resta l\'acido coniugato (NH₄⁺)</td></tr></table></div><p>L\'indicatore va scelto con il viraggio vicino a quel pH (fenolftaleina 8,2–10 per acido debole + base forte).</p>'),
+ mc('Titoli acido formico con NaOH. Al punto di equivalenza il pH è…',['maggiore di 7','uguale a 7','minore di 7'],'Resta HCOO⁻, base coniugata di un acido debole (sulla slide: pH 8,88).','Es. 50 p. 595'),
+ mc('Titoli ammoniaca con HCl. Al punto di equivalenza il pH è…',['minore di 7','maggiore di 7','uguale a 7'],'Resta NH₄⁺, acido coniugato di una base debole (sulla slide: pH 5,12).','Es. 51 p. 595'),
+ pr('Es. 54 p. 595 (fatto in classe oggi, 9/12)','Mescoli 25,0 mL di CH₃COOH 0,180 M con 35,0 mL di NaOH 0,250 M. pH?',[S('moli di acido =',4.50e-3,'r','0,180 × 0,0250','','mol'),S('moli di OH⁻ =',8.75e-3,'r','0,250 × 0,0350','','mol'),SM('Chi avanza?',['OH⁻: l\'acido finisce tutto','l\'acido','nessuno']),S('moli di OH⁻ in eccesso =',4.25e-3,'r','8,75 − 4,50 (·10⁻³)','','mol'),S('[OH⁻] nel volume totale =',0.0708,'r','Volume totale 60,0 mL = 0,0600 L','','M'),S('pH =',12.85,'p','pOH = 1,15, poi 14 − pOH')]),
+ learn('Le 4 zone (slide della prof)','<p>Titolando un acido debole con base forte:</p><p><b>1. Inizio</b>: c\'è solo l\'acido debole → [H⁺] = √(Ka·C).<br><b>2. Durante</b>: c\'è acido + base coniugata → è un <b>tampone</b>. A metà strada pH = pKa.<br><b>3. Equivalenza</b>: c\'è solo l\'anione basico → Kb = Kw/Ka, [OH⁻] = √(Kb·C) con il volume totale.<br><b>4. Dopo</b>: comanda l\'OH⁻ in eccesso.</p>'),
+ pr('Es. 55 p. 595','25,00 mL di CH₃COOH 0,1000 M titolati con NaOH 0,1000 M (Ka 1,8·10⁻⁵).',[S('a) pH all\'inizio =',2.87,'p','√(Ka·C), poi −log'),S('b) dopo 10,00 mL: moli di acido rimaste =',1.50e-3,'r','2,50·10⁻³ − 1,00·10⁻³','','mol'),S('b) pH (tampone) =',[4.56,4.57],'p','pKa + log(1,00 / 1,50)'),S('c) pH a metà =',4.74,'p','pH = pKa'),S('d) [CH₃COO⁻] all\'equivalenza =',0.0500,'r','2,50·10⁻³ mol in 50,00 mL','','M'),S('d) pH all\'equivalenza =',8.72,'p','Kb = 5,6·10⁻¹⁰ → [OH⁻] = 5,3·10⁻⁶ → pOH 5,28')]),
+ pr('Es. 53 p. 595 (assegnato)','25 mL di NH₃ 0,10 M titolati con HBr 0,10 M. pH al punto di equivalenza?',[S('[NH₄⁺] all\'equivalenza =',0.050,'r','0,0025 mol in 50 mL','','M'),S('Ka di NH₄⁺ =',5.6e-10,'r','Kw / Kb(NH₃)'),S('pH =',5.28,'p','[H⁺] = √(Ka·C), poi −log')]),
+ pr('Es. 96 p. 597 (test Medicina)','500 mL di H₂SO₄ 0,05 M + 500 mL di NaOH 0,08 M. pH?',[S('moli di H⁺ =',0.050,'r','H₂SO₄ dà 2 H⁺: 2 × 0,05 × 0,5','','mol'),S('moli di OH⁻ =',0.040,'r','0,08 × 0,5','','mol'),S('pH =',2.00,'p','Avanzano 0,010 mol in 1 L')])
+]},
+{t:'Verifica di prova',d:'12 esercizi misti, voto alla fine',c:'#5b2a86',gen:'mix',test:true,cards:[]}
+];
+
+LESSONS.forEach((l,i)=>{if(!l.id)l.id=String(i)});
+G.hard=()=>G[pick(['deboli','kab','kab','idrolisi','idrolisi','tampone','tampone','titolazione','titolazione'])]();
+{const pool=[];LESSONS.forEach(l=>{if(['3','4','5','6','7','8'].includes(l.id))l.cards.forEach(c=>{if(c.k==='p'&&/p\. \d/.test(c.src||'')&&(c.steps.length>=3||/classe|assegnato/.test(c.src)))pool.push(c)})});
+ const cls=pool.filter(c=>/classe/.test(c.src)).sort((a,b)=>(/9\/12/.test(b.src)?1:0)-(/9\/12/.test(a.src)?1:0)),rest=pool.filter(c=>!/classe/.test(c.src));
+ LESSONS.push({id:'hard',x:true,t:'Esercizi da verifica',d:'Solo esercizi veri del libro, dai più difficili: quelli fatti in classe per primi. Poi allenamento infinito.',c:'#111',gen:'hard',cards:[
+  learn('Le 8 formule che ti servono','<p>Tienile sott\'occhio. Se un passaggio non ti torna, usa <b>Chiedi</b> sotto l\'esercizio.</p><div class="f">pH = −log[H⁺] · [H⁺] = 10^(−pH) · pH + pOH = 14</div><div class="f">Forte: [H⁺] = C (Ba(OH)₂, Ca(OH)₂: [OH⁻] = 2C)</div><div class="f">Debole: [H⁺] = √(Ka·C) · [OH⁻] = √(Kb·C)</div><div class="f">Al contrario: Ka = [H⁺]² / C · C = [H⁺]² / Ka</div><div class="f">Ka · Kb = 10⁻¹⁴ · pKa + pKb = 14</div><div class="f">Sale: guarda lo ione “debole” → usa la sua Kb = Kw/Ka (o Ka = Kw/Kb) e poi la radice</div><div class="f">Tampone: pH = pKa + log(base / acido) — con le moli dopo la reazione</div><div class="f">Titolazione: moli = M × L · equivalenza: Cₜ·Vₜ = Cₓ·Vₓ · volume totale = somma dei volumi</div>'),
+  ...cls,...rest]});
+ const by=id=>LESSONS.find(l=>l.id===id).cards,sel=(id,...n)=>n.map(k=>by(id)[k]);
+ LESSONS.push({id:'oggi',x:2,t:'Tutto in un giorno',d:'Il minimo delle lezioni 4-8: la spiegazione essenziale e gli esercizi più utili per la verifica.',c:'#d7191c',gen:'hard',cards:[...sel('4',3,4,6,7),...sel('5',0,1,6,7),...sel('6',0,1,7,9,10),...sel('7',0,2,3,6,7),...sel('8',0,1,3,6,9)]})}
+/* ===== Recupero: teoria (V/F, completamento, definizioni) + stechiometria ===== */
+const VF=(s,t,why)=>mc('Vero o falso? '+s,t?['Vero','Falso']:['Falso','Vero'],why,'Teoria · vero o falso');
+const CO=(s,o,why)=>mc('Completa: '+s,o,why,'Teoria · completamento');
+const DE=(w,o,why)=>mc('Definizione: '+w,o,why,'Teoria · definizione');
+const TEO=[
+ VF('Un acido forte in acqua si ionizza completamente.',1,'Forte = si ionizza al 100%: [H⁺] = C.'),
+ VF('Una soluzione a pH 8 è acida.',0,'pH maggiore di 7 = basica.'),
+ VF('Se il pH passa da 3 a 5, [H⁺] diventa 100 volte più piccola.',1,'Ogni unità di pH è un fattore 10: 2 unità = 10 × 10 = 100.'),
+ VF('La base coniugata di un acido forte è una base forte.',0,'È il contrario: acido forte → base coniugata debolissima (Cl⁻ non riprende l\'H⁺).'),
+ VF('Nell\'acqua pura a 25 °C [H⁺] = [OH⁻] = 1,0·10⁻⁷ M.',1,'Kw = 10⁻¹⁴ e i due ioni sono uguali, quindi 10⁻⁷ ciascuno.'),
+ VF('Più Ka è grande, più l\'acido è debole.',0,'Ka grande = l\'acido si ionizza di più = più forte. È il pKa che va al contrario.'),
+ VF('Per neutralizzare 0,01 mol di CH₃COOH serve meno NaOH che per 0,01 mol di HCl.',0,'Contano solo le moli: servono 0,01 mol di NaOH in tutti e due i casi.'),
+ VF('Titolando un acido debole con una base forte, al punto di equivalenza il pH è maggiore di 7.',1,'Resta la base coniugata dell\'acido debole (es. CH₃COO⁻), che rende la soluzione basica.'),
+ VF('Titolando un acido forte con una base forte, al punto di equivalenza il pH è 7.',1,'Restano solo acqua e un sale neutro (es. NaCl).'),
+ VF('Una soluzione di NH₄Cl è basica.',0,'È acida: NH₄⁺ è l\'acido coniugato di NH₃, base debole, e cede H⁺ all\'acqua.'),
+ VF('Il reagente limitante è quello di cui ci sono meno grammi.',0,'Si confrontano le moli divise per i coefficienti, non i grammi.'),
+ VF('Le quantità di prodotto si calcolano sempre partendo dal reagente limitante.',1,'È lui che finisce per primo e ferma la reazione.'),
+ VF('La resa percentuale di un prodotto puro e secco non può superare il 100%.',1,'Non puoi ottenere più del massimo teorico.'),
+ VF('Se diluisci 10 volte una soluzione di HCl, il pH aumenta di 1.',1,'[H⁺] diventa 10 volte più piccola → pH +1 (es. da 2 a 3).'),
+ VF('Secondo Lewis una base accetta una coppia di elettroni.',0,'La base di Lewis DONA la coppia; l\'acido la accetta.'),
+ VF('A 25 °C pH + pOH = 14.',1,'Deriva da Kw = [H⁺]·[OH⁻] = 10⁻¹⁴.'),
+ VF('L\'acqua è una specie anfotera.',1,'Può cedere H⁺ (→ OH⁻) o accettarlo (→ H₃O⁺).'),
+ VF('Se aggiungi un acido all\'acqua, Kw cambia.',0,'Kw resta 10⁻¹⁴: cambia solo con la temperatura. Sale [H⁺] e scende [OH⁻].'),
+ VF('Il punto finale di una titolazione è quando l\'indicatore cambia colore.',1,'Il punto finale si vede con l\'indicatore; se l\'indicatore è scelto bene coincide quasi con il punto di equivalenza.'),
+ VF('Un tampone è formato da un acido forte e dalla sua base coniugata.',0,'Serve un acido DEBOLE con la sua base coniugata (o una base debole con il suo acido coniugato).'),
+ VF('In 2 H₂ + O₂ → 2 H₂O, 2 mol di H₂ reagiscono con 1 mol di O₂.',1,'I coefficienti dicono il rapporto in moli: 2 a 1.'),
+ VF('I coefficienti di un\'equazione bilanciata indicano il rapporto tra i grammi.',0,'Indicano il rapporto tra le MOLI (o le molecole), non tra i grammi.'),
+ CO('secondo Brønsted-Lowry un acido è una specie che ___ ioni H⁺.',['cede','accetta','neutralizza'],'Acido = cede (dona) H⁺; base = lo accetta.'),
+ CO('pH = ___',['−log[H⁺]','log[H⁺]','10^(−[H⁺])','14 + log[H⁺]'],'Il pH è il logaritmo cambiato di segno della concentrazione di H⁺.'),
+ CO('a 25 °C Kw = [H⁺]·[OH⁻] = ___',['1,0·10⁻¹⁴','1,0·10⁻⁷','14','7'],'Prodotto ionico dell\'acqua.'),
+ CO('il momento in cui le moli di base aggiunte sono uguali alle moli di acido iniziali si chiama ___',['punto di equivalenza','punto neutro','punto di saturazione'],'Al punto di equivalenza: Cₜ·Vₜ = Cₓ·Vₓ.'),
+ CO('il reagente che finisce per primo si chiama ___ e decide quanto ___ si forma.',['reagente limitante · prodotto','reagente in eccesso · prodotto','catalizzatore · reagente'],'Il limitante si consuma tutto; l\'altro ne avanza.'),
+ CO('resa percentuale = ___',['resa effettiva / resa teorica × 100','resa teorica / resa effettiva × 100','massa del reagente / massa del prodotto × 100'],'Quello che hai ottenuto diviso il massimo possibile, per 100.'),
+ CO('una specie che può sia donare sia accettare protoni si dice ___',['anfiprotica','coniugata','neutra'],'Slide della prof: anfiprotica = dona protoni (acido) o accetta protoni (base). Esempi: H₂O, HCO₃⁻, H₂PO₄⁻.'),
+ CO('acido + base → ___',['sale + acqua','ossido + idrogeno','base coniugata + ossigeno'],'È la neutralizzazione: es. HCl + NaOH → NaCl + H₂O.'),
+ CO('numero di moli n = ___',['massa (g) / massa molare (g/mol)','massa molare / massa','massa × massa molare'],'n = m / MM.'),
+ CO('in una soluzione il numero di moli è n = ___',['M × V (in litri)','M / V','V / M'],'Molarità × volume in litri.'),
+ CO('più un acido è forte, più la sua base coniugata è ___',['debole','forte','neutra'],'Forza relativa: vanno al contrario.'),
+ CO('una soluzione che mantiene il pH quasi costante si chiama ___',['soluzione tampone','soluzione satura','soluzione neutra'],'Il tampone resiste a piccole aggiunte di acido o base.'),
+ DE('acido secondo Arrhenius',['sostanza che in soluzione acquosa libera ioni H⁺','sostanza che accetta una coppia di elettroni','sostanza che in acqua libera ioni OH⁻'],'Arrhenius: acido → H⁺ in acqua; base → OH⁻ in acqua.'),
+ DE('base secondo Brønsted-Lowry',['accettore di protoni (ioni H⁺)','specie che libera OH⁻ in acqua','specie che cede un H⁺'],'Brønsted guarda il passaggio del protone H⁺.'),
+ DE('acido secondo Lewis',['specie che accetta una coppia di elettroni','specie che dona una coppia di elettroni','specie che cede un H⁺'],'Lewis guarda gli elettroni: acido accetta, base dona.'),
+ DE('coppia acido-base coniugata',['due specie che differiscono per un solo H⁺','un acido e una base che reagiscono tra loro','un acido forte e una base forte'],'Es. CH₃COOH / CH₃COO⁻, NH₄⁺ / NH₃.'),
+ DE('titolazione',['tecnica di analisi quantitativa che trova la concentrazione incognita di una soluzione (da titolare) con una soluzione titolante a concentrazione nota','misura del pH con la cartina tornasole','preparazione di una soluzione diluita'],'Si aggiunge il titolante con la buretta fino al punto di equivalenza.'),
+ DE('soluzione tampone',['soluzione con una coppia acido-base coniugata che non ha variazioni apprezzabili di pH se aggiungi piccole quantità di acidi o basi forti','soluzione con pH esattamente 7','soluzione di un acido forte molto diluito'],'Contiene un acido debole e la sua base coniugata.'),
+ DE('reagente in eccesso',['reagente che avanza quando la reazione è finita','reagente che finisce per primo','reagente con la massa molare più grande'],'Il limitante finisce, quello in eccesso ne resta un po\'.'),
+ DE('resa teorica',['massima quantità di prodotto calcolata dalla stechiometria','quantità di prodotto ottenuta davvero in laboratorio','quantità di reagente in eccesso'],'Quella effettiva è quella che ottieni davvero, di solito meno.'),
+ DE('idrolisi salina',['reazione fra gli ioni del sale disciolto e le molecole di acqua, che porta a una variazione del pH','dissoluzione di un sale in acqua','reazione tra un acido e una base'],'Reagisce lo ione che viene da un acido o da una base DEBOLE.'),
+ DE('indicatore acido-base',['acido o base debole che assume almeno due colori diversi','sostanza che neutralizza l\'acido','base forte usata come titolante'],'La forma acida e la forma basica hanno colori diversi.'),
+ VF('La definizione di Arrhenius è fondata sulla capacità delle sostanze di condurre la corrente elettrica in soluzione acquosa.',1,'È la frase della slide su Arrhenius (1887).'),
+ VF('Anfotera e anfiprotica significano esattamente la stessa cosa.',0,'Anfotera = reagisce con acidi e basi; anfiprotica = dona o accetta protoni. L\'acqua è tutte e due.'),
+ VF('Esistono soluzioni con pH negativo.',0,'Slide della prof: non esistono pH negativi, il pH non si usa per [H⁺] > 1 M.'),
+ VF('In un acido poliprotico Ka₂ è minore di Ka₁.',1,'È molto più facile strappare un H⁺ a una molecola neutra che a uno ione negativo.'),
+ VF('Gli ioni Na⁺, K⁺, Cl⁻ e NO₃⁻ danno idrolisi.',0,'Vengono da basi e acidi forti: sono ioni spettatori, si idratano soltanto. pH neutro.'),
+ VF('Un sale di acido debole e base debole è acido se Ka > Kb.',1,'Acida se Ka > Kb, neutra se Ka = Kb, basica se Ka < Kb.'),
+ VF('Se diluisci un tampone il suo pH cambia molto.',0,'La diluizione cambia il potere tampone, non il pH.'),
+ VF('Un tampone ha la massima efficienza quando pH = pKa.',1,'Cioè quando acido e base coniugata hanno la stessa concentrazione.'),
+ VF('Salificazione e idrolisi sono la stessa reazione.',0,'Salificazione = acido + base → sale + acqua (origine del sale). Idrolisi = il sale reagisce con l\'acqua.'),
+ VF('Nell\'equazione ionica netta di HNO₃ + KOH restano solo H⁺ + OH⁻ → H₂O.',1,'K⁺ e NO₃⁻ sono uguali a sinistra e a destra: si tolgono.'),
+ VF('Per un acido debole si assume che [HA] all\'equilibrio sia uguale alla concentrazione iniziale.',1,'Sono le due assunzioni delle slide: [HA]eq = [acido]iniziale e [H⁺] = [A⁻].'),
+ VF('Kw vale 1,00·10⁻¹⁴ a qualunque temperatura.',0,'Solo a 25 °C: cambia con la temperatura (a 50 °C è 5,47·10⁻¹⁴).'),
+ VF('Titolando NH₃ con HCl, al punto di equivalenza il pH è acido.',1,'Resta NH₄⁺, acido coniugato di una base debole (nella slide pH 5,12).'),
+ VF('Le basi deboli sono gli idrossidi dei gruppi I e II.',0,'Quelle sono le basi forti. Le basi deboli sono basi molecolari, come NH₃.'),
+ VF('Gli acidi forti hanno Ka ≫ 1.',1,'Si ionizzano completamente; gli acidi deboli hanno Ka < 1.'),
+ CO('al punto di equivalenza n(H⁺) = ___',['n(OH⁻)','n(sale)','zero'],'Neutralizzazione completa.'),
+ CO('si sceglie un indicatore con il pH di viraggio ___',['vicino al pH del punto di equivalenza','sempre uguale a 7','più alto di 10'],'Così vira proprio quando la neutralizzazione è completa.'),
+ CO('un tipico acido di Lewis è ___',['BF₃ (struttura elettronica incompleta)','NH₃','OH⁻'],'Acidi di Lewis: struttura incompleta, legami multipli (CO₂), cationi metallici, H⁺.'),
+ CO('tra una base di Lewis e un acido di Lewis si forma un legame ___',['covalente dativo (di coordinazione)','ionico','a idrogeno'],'La base dona la coppia, l\'acido la accetta.'),
+ CO('Ka · Kb = ___',['Kw','1','14'],'Quindi pKa + pKb = 14.'),
+ CO('maggiore è la Ka, ___ è l\'acido; minore è il pKa, ___ è l\'acido',['più forte · più forte','più debole · più forte','più forte · più debole'],'Ka e pKa vanno al contrario, ma tutte e due dicono "più forte".'),
+ DE('sostanza anfotera',['sostanza che reagisce sia con gli acidi sia con le basi','sostanza che dona protoni','sostanza che non reagisce con l\'acqua'],'Esempio: l\'acqua.'),
+ DE('salificazione',['reazione di neutralizzazione acido + base che forma un sale e acqua','reazione di un sale con l\'acqua','dissoluzione di un sale in acqua'],'È la reazione di ORIGINE di un sale.'),
+ DE('autoprotolisi dell\'acqua',['reazione in cui due molecole d\'acqua si scambiano un H⁺: H₂O + H₂O ⇌ H₃O⁺ + OH⁻','evaporazione dell\'acqua','reazione dell\'acqua con un acido forte'],'La sua costante è Kw.'),
+ DE('ioni spettatori',['ioni che vengono da acidi e basi forti e non reagiscono con l\'acqua','ioni che cambiano il pH','gli ioni H⁺ e OH⁻'],'Cl⁻, Br⁻, I⁻, NO₃⁻, ClO₄⁻ e Na⁺, K⁺, Li⁺, Ca²⁺, Mg²⁺, Ba²⁺.'),
+ DE('mole',['quantità di sostanza che contiene 6,02·10²³ particelle','massa di una molecola','volume di 1 g di sostanza'],'6,02·10²³ = numero di Avogadro.')
+];
+G.teoria=()=>Object.assign({},pick(TEO));
+const RX=[
+ {eq:'2 H₂ + O₂ → 2 H₂O',A:['H₂',2,2.0],B:['O₂',1,32.0],P:['H₂O',2,18.0]},
+ {eq:'N₂ + 3 H₂ → 2 NH₃',A:['N₂',1,28.0],B:['H₂',3,2.0],P:['NH₃',2,17.0]},
+ {eq:'2 Na + Cl₂ → 2 NaCl',A:['Na',2,23.0],B:['Cl₂',1,71.0],P:['NaCl',2,58.5]},
+ {eq:'CH₄ + 2 O₂ → CO₂ + 2 H₂O',A:['CH₄',1,16.0],B:['O₂',2,32.0],P:['CO₂',1,44.0]},
+ {eq:'Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂',A:['Fe₂O₃',1,159.7],B:['CO',3,28.0],P:['Fe',2,55.8]},
+ {eq:'2 Al + 3 Cl₂ → 2 AlCl₃',A:['Al',2,27.0],B:['Cl₂',3,71.0],P:['AlCl₃',2,133.5]},
+ {eq:'Mg + 2 HCl → MgCl₂ + H₂',A:['Mg',1,24.3],B:['HCl',2,36.5],P:['MgCl₂',1,95.2]}
+];
+const s3=x=>Number(x.toPrecision(3));
+const gs=x=>x.toPrecision(3).replace('.',',');
+const mm=x=>x.toFixed(1).replace('.',',');
+G.stech=()=>{const r=pick(RX),[a,ca,ma]=r.A,[b,cb,mb]=r.B,[p,cp,mp]=r.P;
+ const ka=r2(rnd(0.15,1.2)),kb=ka*pick([0.55,0.65,0.75,1.35,1.5,1.8]);
+ const gA=s3(ka*ca*ma),gB=s3(kb*cb*mb),nA=gA/ma,nB=gB/mb,lim=nA/ca<nB/cb;
+ const nP=(lim?nA/ca:nB/cb)*cp,gP=nP*mp,eff=s3(gP*rnd(0.62,0.94)),st=[
+ S('moli di '+a+' =',nA,'r','n = grammi / massa molare ('+mm(ma)+' g/mol).','','mol'),
+ S('moli di '+b+' =',nB,'r','n = grammi / massa molare ('+mm(mb)+' g/mol).','','mol'),
+ SM('Il reagente limitante è…',[lim?a:b,lim?b:a],'Dividi le moli di ciascuno per il suo coefficiente: il numero più piccolo è il limitante.'),
+ S('moli di '+p+' che si formano =',nP,'r','Parti dal limitante e usa il rapporto dei coefficienti ('+(lim?ca+' '+a:cb+' '+b)+' → '+cp+' '+p+').','','mol'),
+ S('resa teorica di '+p+' =',gP,'r','grammi = moli × massa molare ('+mm(mp)+' g/mol).','','g')];
+ if(Math.random()<.6)st.push(S('resa percentuale =',eff/gP*100,'r','resa effettiva / resa teorica × 100','','%'));
+ else{const ne=lim?nB-nA/ca*cb:nA-nB/cb*ca,ex=lim?b:a,me=lim?mb:ma;st.push(S('grammi di '+ex+' che avanzano =',ne*me,'r','Moli iniziali − moli consumate (dal rapporto con il limitante), poi × massa molare.','','g'))}
+ return pr('Allenamento · stechiometria',`Reazione: ${r.eq}. Fai reagire ${gs(gA)} g di ${a} (${mm(ma)} g/mol) con ${gs(gB)} g di ${b} (${mm(mb)} g/mol)`+(st.length&&st[5].u==='%'?` e ottieni ${gs(eff)} g di ${p} (${mm(mp)} g/mol).`:`. Massa molare di ${p}: ${mm(mp)} g/mol.`),st)};
+G.rec=()=>{const g=pick(['teoria','teoria','teoria','stech','stech','pH','forti','deboli','titolazione','titolazione']),c=G[g]();c.src='Verifica · '+({teoria:c.src.replace('Teoria · ',''),stech:'stechiometria',pH:'pH',forti:'acidi e basi forti',deboli:'acidi e basi deboli',titolazione:'titolazione'})[g];return c};
+{const find=(id,re)=>LESSONS.find(l=>l.id===id).cards.find(c=>re.test(c.src||''));
+ const pk=(id,...res)=>res.map(re=>find(id,re)).filter(Boolean);
+ const by=id=>LESSONS.find(l=>l.id===id).cards,sel=(id,...n)=>n.map(k=>by(id)[k]).filter(Boolean);
+ const vf=TEO.filter(c=>/vero/.test(c.src)),co=TEO.filter(c=>/complet/.test(c.src)),de=TEO.filter(c=>/defin/.test(c.src));
+ const mixT=[];{const q=[vf,co,de].map(a=>a.slice());while(q.some(a=>a.length))q.forEach(a=>{if(a.length)mixT.push(a.shift())})}
+ LESSONS.push({id:'rec',x:3,t:'Recupero 1: teoria',d:'Le definizioni con le parole delle slide della prof, poi vero o falso, completamenti e definizioni.',c:'#0a7d4f',gen:'rec',cards:[
+  learn('Cosa c\'è nella verifica','<p>Quattro blocchi, in quest\'ordine:</p><p><b>1. Teoria</b>: vero o falso, completamenti, definizioni da scrivere.<br><b>2. Stechiometria</b>: moli, reagente limitante, resa.<br><b>3. pH</b> di acidi e basi forti e deboli.<br><b>4. Titolazioni</b>.</p><p>Questa lezione è la <b>teoria</b>, presa dalle slide della prof. Poi fai <b>Recupero 2: esercizi</b> e alla fine la <b>Verifica di recupero</b> con il voto.</p>'),
+  learn('Le definizioni da saper scrivere','<p>Sono le frasi delle <b>slide della prof</b>: imparale così, alla verifica le devi scrivere. Le ultime (moli, reagente limitante, rese) servono per la stechiometria.</p><div class="scroll"><table><tr><th>Parola</th><th>Definizione</th></tr>'+[
+   ['Acido (Arrhenius)','sostanza che in soluzione acquosa libera ioni H⁺ (definizione fondata sulla conduzione della corrente elettrica in soluzione)'],['Base (Arrhenius)','sostanza che in soluzione acquosa libera ioni OH⁻'],
+   ['Acido (Brønsted-Lowry)','donatore di protoni (ioni H⁺)'],['Base (Brønsted-Lowry)','accettore di protoni (ioni H⁺)'],
+   ['Acido (Lewis)','specie chimica che accetta una coppia di elettroni'],['Base (Lewis)','specie chimica che dona una coppia di elettroni'],
+   ['Neutralizzazione (Lewis)','formazione di un legame covalente dativo fra donatore (base) e accettore (acido)'],
+   ['Acidi di Lewis tipici','molecole con struttura elettronica incompleta (BF₃), molecole con legami multipli (CO₂), molti cationi metallici, lo ione H⁺'],
+   ['Coppia coniugata','acido e base che differiscono per un solo H⁺ (HCOOH / HCOO⁻); più forte è l\'acido, più debole la sua base coniugata'],
+   ['Sostanza anfotera','reagisce con acidi e basi'],['Sostanza anfiprotica','dona protoni (acido) o accetta protoni (base), es. H₂O'],
+   ['Autoprotolisi dell\'acqua','H₂O + H₂O ⇌ H₃O⁺ + OH⁻'],['Kw (prodotto ionico dell\'acqua)','costante di equilibrio dell\'autoprotolisi: [H⁺]·[OH⁻] = 1,00·10⁻¹⁴ a 25 °C; cambia con la temperatura'],
+   ['pH','−log[H⁺]: &lt;7 acida, 7 neutra, &gt;7 basica. Non esistono pH negativi'],
+   ['Acido forte / debole','forte: COMPLETAMENTE ionizzato (Ka ≫ 1); debole: PARZIALMENTE ionizzato (Ka &lt; 1)'],
+   ['Base forte / debole','forte: completamente dissociata (idrossidi dei gruppi I e II); debole: parzialmente ionizzata (basi molecolari, es. NH₃)'],
+   ['Ka','costante di ionizzazione acida: maggiore Ka, minore pKa → acido più forte'],
+   ['Acido poliprotico','cede più H⁺ uno alla volta; Ka₂ &lt; Ka₁ perché è più difficile strappare H⁺ a uno ione negativo'],
+   ['Indicatore','acido o base debole che assume almeno due colori diversi'],
+   ['Salificazione','neutralizzazione acido + base → sale + acqua (reazione di origine di un sale)'],
+   ['Idrolisi salina','reazione fra gli ioni del sale disciolto e le molecole di acqua, che porta a una variazione del pH'],
+   ['Ioni spettatori','vengono da acidi e basi forti e non reagiscono con l\'acqua: Cl⁻, Br⁻, I⁻, NO₃⁻, ClO₄⁻, Na⁺, K⁺, Li⁺, Ca²⁺, Mg²⁺, Ba²⁺'],
+   ['Sale di acido debole + base debole','acido se Ka &gt; Kb, neutro se Ka = Kb, basico se Ka &lt; Kb'],
+   ['Tampone','soluzione con una coppia acido-base coniugata (concentrazioni dello stesso ordine di grandezza) che non ha variazioni apprezzabili di pH se aggiungi piccole quantità di acidi o basi forti. Massima efficienza a pH = pKa; diluendolo cambia il potere tampone, non il pH'],
+   ['Titolazione','tecnica di analisi quantitativa: si trova la concentrazione incognita di una soluzione (da titolare) con una soluzione titolante a concentrazione nota. Cₜ·Vₜ = Cₓ·Vₓ'],
+   ['Punto di equivalenza','momento in cui n(H⁺) = n(OH⁻): neutralizzazione completa'],
+   ['Viraggio dell\'indicatore','completo nel punto di equivalenza: il pH di viraggio deve essere vicino al pH del punto equivalente'],
+   ['Mole','quantità che contiene 6,02·10²³ particelle'],['Massa molare','massa di 1 mol, in g/mol'],
+   ['Reagente limitante','reagente che finisce per primo e decide quanto prodotto si forma'],['Reagente in eccesso','reagente che avanza a fine reazione'],
+   ['Resa teorica','massima quantità di prodotto calcolata dalla stechiometria'],['Resa effettiva','quantità di prodotto ottenuta davvero'],
+   ['Resa percentuale','resa effettiva / resa teorica × 100']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')+'</table></div>'),
+  learn('Trucchi per il vero o falso','<p>Leggi ogni parola: di solito l\'errore sta in <b>una sola parola</b> cambiata.</p><p>Le trappole più comuni: <b>forte ↔ debole</b>, <b>accetta ↔ cede (dona)</b>, <b>grammi ↔ moli</b>, <b>più grande ↔ più piccolo</b> (Ka grande = acido forte, ma pKa grande = acido debole), <b>acida ↔ basica</b>.</p><p>Se una frase dice "sempre" o "mai", cerca il caso in cui non vale.</p>'),
+  ...mixT
+ ]});
+ LESSONS.push({id:'rec2',x:2.9,t:'Recupero 2: esercizi',d:'Stechiometria (reagente limitante e resa), pH di acidi e basi, titolazioni.',c:'#0a7d4f',gen:'rec',cards:[
+  learn('Stechiometria in 4 passi','<p><b>1. Moli</b> di ogni reagente:</p><div class="f">n = grammi / massa molare · in soluzione: n = M × V(L)</div><p><b>2. Reagente limitante</b>: dividi le moli di ogni reagente per il suo <b>coefficiente</b> nell\'equazione bilanciata. <span class="key">Il numero più piccolo è il limitante.</span></p><p><b>3. Prodotto</b>: parti <b>sempre dal limitante</b> e usa il rapporto dei coefficienti. Poi grammi = moli × massa molare: questa è la <b>resa teorica</b>.</p><p><b>4. Resa</b>:</p><div class="f">resa % = resa effettiva / resa teorica × 100</div><p>Per sapere quanto <b>avanza</b> dell\'altro reagente: moli iniziali − moli consumate.</p>'),
+  learn('Esempio guidato','<p><b>2 H₂ + O₂ → 2 H₂O</b>. Hai 4,0 g di H₂ (2,0 g/mol) e 48 g di O₂ (32 g/mol). Ottieni 30,6 g di H₂O.</p><p><b>1.</b> n(H₂) = 4,0 / 2,0 = 2,0 mol · n(O₂) = 48 / 32 = 1,5 mol</p><p><b>2.</b> H₂: 2,0 / 2 = 1,0 · O₂: 1,5 / 1 = 1,5 → <b>il limitante è H₂</b> (anche se di O₂ ci sono più grammi!)</p><p><b>3.</b> 2 mol H₂ → 2 mol H₂O, quindi n(H₂O) = 2,0 mol → 2,0 × 18 = <b>36 g</b> (resa teorica)</p><p><b>4.</b> resa % = 30,6 / 36 × 100 = <b>85%</b></p><p>O₂ consumato = 1,0 mol, quindi avanzano 1,5 − 1,0 = 0,5 mol = 16 g.</p>'),
+  pr('Prova','Quante moli ci sono in 9,8 g di H₂SO₄ (98 g/mol)?',[S('n =',0.10,'r','n = grammi / massa molare','','mol')]),
+  pr('Stechiometria 1','2 Al + 3 Cl₂ → 2 AlCl₃. Fai reagire 5,4 g di Al (27,0 g/mol) con 10,65 g di Cl₂ (71,0 g/mol) e ottieni 10,7 g di AlCl₃ (133,5 g/mol).',[S('moli di Al =',0.20,'r','5,4 / 27,0','','mol'),S('moli di Cl₂ =',0.15,'r','10,65 / 71,0','','mol'),SM('Il reagente limitante è…',['Cl₂','Al'],'Al: 0,20 / 2 = 0,10 · Cl₂: 0,15 / 3 = 0,05 → il più piccolo è Cl₂.'),S('moli di AlCl₃ =',0.10,'r','3 mol Cl₂ → 2 mol AlCl₃: 0,15 × 2 / 3','','mol'),S('resa teorica =',13.35,'r','0,10 × 133,5','','g'),S('resa percentuale =',80.1,'r','10,7 / 13,35 × 100','','%')]),
+  pr('Stechiometria 2','CaCO₃ → CaO + CO₂. Scaldando 50,0 g di CaCO₃ (100 g/mol) ottieni 22,4 g di CaO (56,0 g/mol). Calcola la resa.',[S('moli di CaCO₃ =',0.500,'r','50,0 / 100','','mol'),S('resa teorica di CaO =',28.0,'r','1 mol CaCO₃ → 1 mol CaO: 0,500 × 56,0','','g'),S('resa percentuale =',80,'r','22,4 / 28,0 × 100','','%')]),
+  pr('Stechiometria 3 (con una soluzione)','Mg + 2 HCl → MgCl₂ + H₂. Metti 2,43 g di Mg (24,3 g/mol) in 150 mL di HCl 1,00 M.',[S('moli di Mg =',0.100,'r','2,43 / 24,3','','mol'),S('moli di HCl =',0.150,'r','n = M × V = 1,00 × 0,150 L','','mol'),SM('Il reagente limitante è…',['HCl','Mg'],'Mg: 0,100 / 1 = 0,100 · HCl: 0,150 / 2 = 0,075 → HCl.'),S('moli di H₂ prodotte =',0.075,'r','2 mol HCl → 1 mol H₂: 0,150 / 2','','mol'),S('grammi di Mg che avanzano =',0.61,'r','Mg consumato = 0,075 mol; avanzano 0,100 − 0,075 = 0,025 mol × 24,3','','g')]),
+  pr('Stechiometria 4','H₂SO₄ + 2 NaOH → Na₂SO₄ + 2 H₂O. Quanti grammi di NaOH (40,0 g/mol) servono per neutralizzare 0,25 mol di H₂SO₄?',[S('moli di NaOH =',0.50,'r','1 mol H₂SO₄ vuole 2 mol NaOH','','mol'),S('grammi di NaOH =',20,'r','0,50 × 40,0','','g')]),
+  G.stech(),
+  learn('pH: il riassunto','<div class="f">pH = −log[H⁺] · [H⁺] = 10^(−pH) · pH + pOH = 14</div><div class="f">Acido forte: [H⁺] = C · Base forte: [OH⁻] = C (× 2 per Ba(OH)₂, Ca(OH)₂)</div><div class="f">Acido debole: [H⁺] = √(Ka·C) · Base debole: [OH⁻] = √(Kb·C)</div><p>Primo passo sempre: <b>forte o debole?</b> (lista della prof). Per le basi calcoli prima pOH, poi pH = 14 − pOH.</p>'),
+  ...pk('3',/Es\. 45 p/,/Es\. 54 p\. 565/,/Es\. 48 p/),
+  ...sel('4',3,4,6,7),
+  learn('Titolazione: il riassunto','<div class="f">moli = M × V(L) · equivalenza: Cₜ·Vₜ = Cₓ·Vₓ</div><p>Se mescoli acido e base: calcola le moli di H⁺ e di OH⁻, sottrai, e dividi quello che <b>avanza</b> per il <b>volume totale</b>.</p><p>pH al punto di equivalenza: forte + forte = 7 · acido debole + base forte &gt; 7 · base debole + acido forte &lt; 7.</p>'),
+  ...pk('8',/Es\. 57 p/,/Es\. 56 p/,/Es\. 54 p\. 595/,/Es\. 55 p\. 595/,/Es\. 53 p\. 595/,/Es\. 96 p/)
+ ]});
+ LESSONS.push({id:'rect',x:2.5,t:'Verifica di recupero',d:'12 domande come la verifica: teoria, stechiometria, pH, titolazioni. Voto alla fine.',c:'#064e32',gen:'rec',test:true,cards:[]});
+}
+let ANS=0;
+let P={};try{P=JSON.parse(localStorage.getItem('ab3')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('ab3',JSON.stringify(P))}catch(e){}};
+if(!P.v2){const o={};for(let i=0;i<9;i++)if(P[i]!=null){o[String(i+1)]=P[i];delete P[i]}P.sc=o;P.v2=1;save()}
+P.sc=P.sc||{};
+
+function renderMap(){$('#map').innerHTML=`<label class="fastt"><input type="checkbox" id="fastc" ${P.fast?'checked':''}> <b>Solo esercizi</b>: nelle lezioni salta le spiegazioni (la teoria la chiedi con “Chiedi”)</label>`+examCards()+LESSONS.map((l,i)=>[l,i]).sort((a,b)=>(+b[0].x||0)-(+a[0].x||0)).map(([l,i])=>{const b=P.sc[l.id];return `<button class="stop${b!=null?' done':''}" data-i="${i}"><div class="c" style="background:${l.c}"></div><div class="in"><div class="n"><span>${l.x?'⚡ Subito':'Lezione '+i}</span><span>${l.test?'':l.cards.filter(c=>!(P.fast&&!l.x&&c.k==='l')).length+' passi'}</span></div><div class="t">${l.t}</div><div class="d">${l.d}</div><div class="st">${b!=null?'✓ fatta · '+b+'% al primo colpo':'Da fare'}</div></div></button>`}).join('')}
+$('#map').addEventListener('change',e=>{if(e.target.id==='fastc'){P.fast=e.target.checked;save();renderMap()}});
+$('#map').addEventListener('click',e=>{const b=e.target.closest('.stop');if(b)location.hash=b.dataset.ex?'verifica-'+b.dataset.ex:'lezione-'+LESSONS[+b.dataset.i].id});
+
+let R=null;
+function clone(c){const x=JSON.parse(JSON.stringify(c));if(x.k==='m')x.order=shuf(x.o.map((_,j)=>j));if(x.k==='p')x.steps.forEach(s=>{if(s.o)s.order=shuf(s.o.map((_,j)=>j))});return x}
+function genCard(name){if(name==='mix'){const g=pick(['memo','pH','forti','deboli','kab','idrolisi','tampone','titolazione']);const c=G[g]();c.src='Verifica · '+({memo:'a memoria',pH:'pH',forti:'forti',deboli:'deboli',kab:'Ka/Kb',idrolisi:'idrolisi',tampone:'tampone',titolazione:'titolazione'})[g];return clone(c)}return clone(G[name]())}
+function persist(){if(!R)return;try{const {l,...rest}=R;localStorage.setItem('ab3run',JSON.stringify(rest))}catch(e){}}
+function start(i,fresh){const l=LESSONS[i];let old=null;if(!fresh){try{old=JSON.parse(localStorage.getItem('ab3run')||'null')}catch(e){}}
+ if(old&&old.lid===l.id&&!old.ended){R=Object.assign(old,{i,l})}else R={i,lid:l.id,l,cards:l.test?Array.from({length:12},()=>genCard(l.gen||'mix')):(()=>{let cs=l.cards;if(P.fast&&!l.x){const ex=cs.filter(c=>c.k!=='l');if(ex.length)cs=ex}return cs.map(clone)})(),pos:0,step:0,tries:0,score:0,total:0,train:false,t0:Date.now()};
+ document.body.classList.add('inl');try{localStorage.removeItem('ab3home')}catch(e){}$('#lt').textContent=(l.x?'⚡ ':i+'. ')+l.t;window.scrollTo(0,0);draw()}
+function home(){try{localStorage.setItem('ab3home','1')}catch(e){}R=null;document.body.classList.remove('inl');renderMap()}
+$('#back').addEventListener('click',()=>{location.hash=''});
+function route(){if(examRoute())return;const m=location.hash.match(/^#lezione-(\w+)$/);const i=m?LESSONS.findIndex(l=>l.id===m[1]):-1;if(i>=0)start(i);else home()}
+window.addEventListener('hashchange',route);
+
+function draw(){persist();const c=R.cards[R.pos];const n=R.cards.length;$('#cnt').textContent=R.train?'Allenamento · '+R.score+' giusti':(R.pos+1)+' / '+n;$('#bar').style.width=R.train?'100%':(R.pos/n*100)+'%';
+ const card=$('#card');
+ if(!c){return endScreen()}
+ if(c.k==='l'){card.innerHTML=`<div class="kind">Spiegazione</div><h3>${c.h}</h3>${c.html}<div class="nav2"><button class="btn" id="nx">Ho capito, avanti</button></div>`+tail(c);wireTail(c);$('#nx').onclick=next;$('#nx').focus({preventScroll:true});return}
+ if(c.k==='m'){card.innerHTML=`<div class="kind">${c.src||'Domanda'}</div><div class="q">${c.q}</div><div class="opts">${c.order.map(j=>`<button class="opt" data-j="${j}">${c.o[j]}</button>`).join('')}</div><div id="fb"></div>`+tail(c);wireTail(c);if(c.picked!=null){const b=card.querySelector(`.opt[data-j="${c.picked}"]`);if(b){c.redo=true;answerM(c,b)}}else card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerM(c,b));return}
+ R.step=c.st||0;R.tries=0;drawProb(c)}
+const TX={cdot:'·',times:'×',pm:'±',approx:'≈',rightarrow:'→',to:'→',leftrightarrow:'⇄',rightleftharpoons:'⇄',Delta:'Δ',alpha:'α',log:'log',ln:'ln',ge:'≥',le:'≤',geq:'≥',leq:'≤',neq:'≠',infty:'∞',',':' ',';':' ',quad:'  ','%':'%','{':'{','}':'}',minus:'−'};
+function tex(src){let i=0;const ex=t=>t.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+ function grp(){while(src[i]===' ')i++;if(src[i]==='{'){i++;const r=seq('}');i++;return r}if(src[i]==='\\')return cmd();return atom(src[i++]||'')}
+ function atom(ch){return ch===' '?'':ch==='-'?'−':ch==='*'?'·':'=≈→<>'.includes(ch)?' '+ex(ch)+' ':ex(ch)}
+ function cmd(){i++;let m=src.slice(i).match(/^([a-zA-Z]+|.)/);const n=m?m[1]:'';i+=n.length;
+  if(n==='frac'||n==='dfrac'||n==='tfrac'){const a=grp(),b=grp();return `<span class="fr"><span>${a}</span><span>${b}</span></span>`}
+  if(n==='sqrt'){return `<span class="rt">√<span>${grp()}</span></span>`}
+  if(n==='text'||n==='mathrm'||n==='textrm'||n==='mathbf'){while(src[i]===' ')i++;if(src[i]==='{'){const j=src.indexOf('}',i);const t=src.slice(i+1,j<0?src.length:j);i=j<0?src.length:j+1;return n==='mathbf'?'<b>'+ex(t)+'</b>':ex(t)}return grp()}
+  if(n==='left'||n==='right'||n==='displaystyle'||n==='big'||n==='Big')return '';
+  return TX[n]!=null?TX[n]:ex(n)}
+ function seq(end){let o='';while(i<src.length&&src[i]!==end){const ch=src[i];
+  if(ch==='\\')o+=cmd();else if(ch==='^'){i++;o+='<sup>'+grp()+'</sup>'}else if(ch==='_'){i++;o+='<sub>'+grp()+'</sub>'}else if(ch==='{'){i++;o+=seq('}');i++}else{o+=atom(ch);i++}}return o}
+ return seq(null)}
+function inl(t){const parts=t.split('$');let o='';parts.forEach((p,k)=>{if(k%2&&k<parts.length-1)o+='<span class="mx">'+tex(p)+'</span>';else o+=(k%2?'$':'')+esc(p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')});return o}
+function fmt(text){return String(text).replace(/\$\$/g,'$').replace(/\\\(|\\\)|\\\[|\\\]/g,'$').split('\n').map(l=>{l=l.trim();if(!l)return '';let m;
+ if(/^\$[^$]+\$$/.test(l))return '<span class="fd">'+tex(l.slice(1,-1))+'</span>';
+ if(m=l.match(/^=>\s?(.*)/))return '<div class="res">'+inl(m[1])+'</div>';
+ if(m=l.match(/^(\d+)[.)]\s+(.*)/))return '<div class="st"><span class="n">'+m[1]+'</span><div>'+inl(m[2])+'</div></div>';
+ if(m=l.match(/^[-•]\s+(.*)/))return '<div class="li">'+inl(m[1])+'</div>';
+ if(m=l.match(/^#+\s*(.*)/))return '<div class="h">'+inl(m[1])+'</div>';
+ if(l.length<70&&/:$/.test(l)&&!l.includes('$'))return '<div class="h">'+inl(l)+'</div>';
+ return '<p>'+inl(l)+'</p>'}).join('')}
+const esc=t=>String(t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+function tail(c){const redoBtn=(c.k==='p'&&c.st>=c.steps.length)||(c.k==='m'&&c.picked!=null)?'<button class="btn g" id="rf">Rifai questa</button>':'';
+ return `<div class="navb"><span>${R.pos>0?'<button class="btn g" id="pv">← Indietro</button>':''}</span><span style="display:flex;gap:10px;flex-wrap:wrap">${redoBtn}${R.pos<(R.max||0)?'<button class="btn g" id="fw">Avanti →</button>':!R.l.test&&(c.k==='m'&&c.picked==null||c.k==='p'&&(c.st||0)<c.steps.length)?'<button class="btn g" id="sk">Salta →</button>':''}</span></div><div class="ask"><div class="sq">Non hai capito qualcosa? Chiedi qui.</div><div id="chat">${(c.chat||[]).map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.show||m.content):fmt(m.content)}</div>`).join('')}</div><div class="chips"><button class="chip" data-q="Spiegamelo in modo più semplice, come se partissi da zero.">Più semplice</button><button class="chip" data-q="Perché si fa così? Spiegami il ragionamento.">Perché si fa così?</button><button class="chip" data-q="Fammi un esempio diverso con numeri diversi, risolto passo per passo.">Un altro esempio</button><button class="chip" data-q="Come lo riconosco alla verifica?">Come lo riconosco?</button></div><div class="inrow"><input id="askq" placeholder="Scrivi la tua domanda…" autocomplete="off" aria-label="La tua domanda"><button class="btn" id="asks">Chiedi</button></div></div>`}
+function wireTail(c){const pv=$('#pv');if(pv)pv.onclick=back;const fw=$('#fw');if(fw)fw.onclick=()=>{R.pos++;R.tries=0;draw();window.scrollTo({top:0})};const sk=$('#sk');if(sk)sk.onclick=next;const rf=$('#rf');if(rf)rf.onclick=()=>{c.redo=true;c.picked=null;c.st=0;if(c.k==='p')c.steps.forEach(x=>x.shown=false);R.step=0;R.tries=0;draw()};
+ const q=$('#askq');if(!q)return;const go=t=>{t=(t||q.value).trim();if(t)ask(c,t)};$('#asks').onclick=()=>go();q.onkeydown=e=>{if(e.key==='Enter')go()};document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>go(b.dataset.q))}
+let SAMPLE=null,busy=false;
+function cardText(c){const d=document.createElement('div');let t='';
+ if(c.k==='l'){d.innerHTML=c.html;t=`Spiegazione "${c.h}":\n${d.textContent}`}
+ else if(c.k==='m'){d.innerHTML=c.q+' || '+c.o.join(' | ')+' || '+(c.why||'');t=`Domanda a scelta multipla: ${c.q}\nOpzioni: ${c.o.join(' / ')}\nRisposta giusta: ${c.o[0]}\nSpiegazione: ${c.why||''}`+(c.picked!=null?`\nLo studente ha scelto: ${c.o[c.picked]}`:'');d.innerHTML=t;t=d.textContent}
+ else{t=`Esercizio (${c.src||''}): ${c.q}\nPassaggi con risultato corretto:\n`+c.steps.map((x,k)=>`${k+1}. ${x.q} ${x.o?x.o[0]:nice([].concat(x.a)[0],x.k)+(x.u?' '+x.u:'')}${x.h?' (indizio: '+x.h+')':''}`).join('\n')+`\nLo studente è al passaggio ${Math.min((c.st||0)+1,c.steps.length)} di ${c.steps.length}.`+(c.lastWrong?`\nUltima risposta sbagliata dello studente: ${c.lastWrong}`:'');d.innerHTML=t;t=d.textContent}
+ return t}
+const PROF='LISTA DELLA PROF da sapere a memoria (scritta alla lavagna; questa è la lista vera, usala quando lo studente chiede cosa deve ricordare o se una specie è acida o basica, forte o debole):\n'+['af','ad','bf','bd'].map(k=>'- '+({af:'Acidi forti',ad:'Acidi deboli',bf:'Basi forti',bd:'Basi deboli'})[k]+': '+MEMO.filter(x=>x[1]===k).map(x=>x[0]).join(', ')+(k==='bf'?' e gli altri idrossidi dei gruppi I e II (la prof ha messo i puntini): NaOH, KOH, LiOH, Ca(OH)₂':'')).join('\n')+'\nNota: HCO₃⁻ è anfotero, ma la prof lo mette tra le basi deboli. Se più avanti in questa conversazione hai detto di non conoscere la lista, ora ce l\'hai.';
+async function ask(c,text){if(!SAMPLE||busy)return;busy=true;c.chat=c.chat||[];
+ const sys=`Sei un tutor di chimica paziente per uno studente di liceo italiano che ha la verifica su acidi e basi (capitoli 21-22 Zanichelli: Brønsted, Lewis, pH, Ka/Kb, idrolisi salina, tamponi, titolazioni) tra pochi giorni e parte quasi da zero. Rispondi in italiano, con frasi brevi e parole semplici, al massimo 180 parole. Se servono calcoli, mostrali in passaggi numerati con i numeri veri. Usa la notazione del libro: virgola decimale, 1,8·10⁻⁵, pH = −log[H⁺], Kw = 1,0·10⁻¹⁴. FORMATO (obbligatorio): scrivi OGNI formula o calcolo tra $...$ in LaTeX semplice: frazioni con \\frac{a}{b} (mai la barra /), potenze con ^{...} (es. $1{,}8\\cdot 10^{-5}$), pedici con _{...} (es. $K_{a}$, $[H_{3}O^{+}]$), radici con \\sqrt{...}, moltiplicazione con \\cdot. Ogni passaggio di calcolo su una riga sua che inizia con "1. ", "2. "... Titoletti brevi su una riga che finisce con ":". Elenchi con "- ". Il risultato finale su una riga che inizia con "=> ". Una formula importante da sola su una riga è mostrata grande e centrata. Puoi usare **grassetto** per le parole chiave. Niente #, niente tabelle. Rispondi solo su chimica e studio; se la domanda è fuori tema, riportalo gentilmente sull'esercizio.\n\nLezione: ${R.l.t}\n${cardText(c)}`;
+ const first=c.chat.length===0;c.chat.push({role:'user',content:(first?sys+'\n\nDomanda dello studente: ':'')+text,show:text});
+ const box=$('#chat');const u=document.createElement('div');u.className='msg u';u.textContent=text;box.appendChild(u);const a=document.createElement('div');a.className='msg a';a.textContent='Sto pensando…';box.appendChild(a);$('#askq').value='';
+ try{const r=await SAMPLE(c.chat.map((m,k)=>({role:m.role,content:(k?'':PROF+'\n\n')+m.content})),{cache:false,onText:({text})=>{a.innerHTML=fmt(text)}});a.innerHTML=fmt(r.text);c.chat.push({role:'assistant',content:r.text});persist()}
+ catch(e){c.chat.pop();a.textContent=e&&e.code==='rate_limited'?'Troppe domande di fila: aspetta un minuto e riprova.':e&&e.code==='not_granted'?'La funzione per chiedere non è attiva.':'Non sono riuscito a rispondere. Riprova.';if(e&&e.code==='not_granted'){document.body.classList.remove('can-ask')}}
+ busy=false}
+{let n=0;const tryUse=()=>{if(window.claude&&typeof window.claude.use==='function'){window.claude.use('sample').then(sm=>{if(sm){SAMPLE=sm;document.body.classList.add('can-ask')}}).catch(()=>{})}else if(n++<40)setTimeout(tryUse,500)};setTimeout(tryUse,0)}
+function answerM(c,b){const j=+b.dataset.j,ok=j===0;c.picked=j;if(!c.redo){R.total++;ANS++;if(ok)R.score++}$('#card').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.j===0)x.classList.add('r')});if(!ok)b.classList.add('w');$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Giusto!':'No.'}</b> ${c.why||''}</div><div class="nav2"><button class="btn" id="nx">Avanti</button></div>`;$('#nx').onclick=next;$('#nx').focus({preventScroll:true})}
+function drawProb(c){c.st=R.step;persist();const card=$('#card');let h=`<div class="kind">${c.src||'Esercizio'}</div><div class="q">${c.q}</div>`;
+ c.steps.forEach((s,k)=>{if(k<R.step){const v=s.o?s.o[0]:nice([].concat(s.a)[0],s.k)+(s.u?' '+s.u:'');h+=`<div class="step"><div class="done-s"><span class="sq">${s.q}</span><span class="v${s.shown?' s':''}">${v}</span></div>${s.x?`<div class="unit">${s.x}</div>`:''}</div>`}});
+ const s=c.steps[R.step];
+ if(s){h+=`<div class="step"><div class="sq">Passo ${R.step+1} di ${c.steps.length}: ${s.q}</div>`;
+  if(s.o)h+=`<div class="opts">${s.order.map(j=>`<button class="opt" data-j="${j}">${s.o[j]}</button>`).join('')}</div>`;
+  else h+=`<div class="inrow"><input id="ans" inputmode="text" autocomplete="off" placeholder="${s.k==='p'?'es. 4,74':'es. 1,8·10^-5'}" aria-label="Risposta"><button class="btn" id="chk">Controlla</button></div>${s.u?`<div class="unit">in ${s.u}</div>`:''}`;
+  h+=`<div id="fb"></div></div>`}
+ else h+=`<div class="fb ok"><b>Esercizio finito.</b> ${c.end||''}</div><div class="nav2"><button class="btn" id="nx">Avanti</button></div>`;
+ card.innerHTML=h+tail(c);wireTail(c);
+ if(!s){$('#nx').onclick=next;$('#nx').focus({preventScroll:true});return}
+ if(s.o)card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=+b.dataset.j===0;if(R.tries===0&&!c.redo){R.total++;ANS++;if(ok)R.score++}if(ok){R.step++;R.tries=0;drawProb(c)}else{R.tries++;b.classList.add('w');b.disabled=true;$('#fb').innerHTML=`<div class="fb no">No, riprova.</div>`}});
+ else{const inp=$('#ans');if(R.draft&&R.draft.p===R.pos&&R.draft.s===R.step)inp.value=R.draft.v;inp.oninput=()=>{R.draft={p:R.pos,s:R.step,v:inp.value};persist()};inp.focus({preventScroll:true});const go=()=>checkNum(c,s,inp.value);$('#chk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}}
+/* Legge la risposta come espressione: 7×10^(-4), 0,0007 M, 2*0,00035, √(1,8e-5*0,1), -log(3,2e-5), pH = 4,49... */
+function evalExpr(raw,unit){let t=String(raw).toLowerCase().trim().replace(/[−–—]/g,'-');
+ t=t.replace(/[⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,r=>'^('+[...r].map(ch=>ch==='⁺'?'+':ch==='⁻'?'-':'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(ch)).join('')+')');
+ t=t.split(/[=≈]/).pop().replace(/^\s*(circa|~)\s*/,'').replace(/\b(elevato )?alla\b|\belevato\b|\*\*/g,'^').replace(/\bper\b/g,'*').replace(/\bdiviso\b/g,'/').replace(/\bmeno\b/g,'-').replace(/\bradice( quadrata)?( di)?|\bsqrt/g,'√');
+ t=t.replace(/(\d)\s+10\s*\^/g,'$1*10^').replace(/\s+/g,'').replace(/,/g,'.').replace(/[×x·•∙⋅]/g,'*').replace(/[÷:]/g,'/').replace(/\[/g,'(').replace(/\]/g,')');
+ let f=1;const um=t.match(/([\d).])(mol\/l|mmol|mol|mm|ml|mg|m|l|g|%)$/);
+ if(um){t=t.slice(0,-um[2].length);const a=um[2],w=String(unit||'').toLowerCase(),mil=['mmol','mm','ml','mg'];if(mil.includes(a)&&!mil.includes(w))f=1e-3;else if(a==='l'&&w==='ml'||a==='g'&&w==='mg')f=1e3}
+ t=t.replace(/e\(([+-]?\d+)\)/g,'e$1').replace(/(\d*\.?\d+)\*10(?:\^(?:\(([+-]?\d+)\)|([+-]?\d+))|\(([+-]\d+)\))(?![\d.])/g,(_,m,a,b,c)=>m+'e'+(a||b||c));
+ let k=0;const bad=()=>{throw 0};
+ function sum(){let v=term();while(t[k]==='+'||t[k]==='-'){const o=t[k++],w=term();v=o==='+'?v+w:v-w}return v}
+ function term(){let v=un();for(;;){if(t[k]==='*'){k++;v*=un()}else if(t[k]==='/'){k++;v/=un()}else if(k<t.length&&/[(√l]/.test(t[k]))v*=un();else return v}}
+ function un(){if(t[k]==='-'){k++;return -un()}if(t[k]==='+'){k++;return un()}return pow()}
+ function pow(){const b=prim();if(t[k]==='^'){k++;return Math.pow(b,un())}return b}
+ function prim(){if(t[k]==='('){k++;const v=sum();if(t[k++]!==')')bad();return v}
+  if(t[k]==='√'){k++;return Math.sqrt(un())}
+  if(t.startsWith('log',k)){k+=3;return Math.log10(t[k]==='('?prim():term())}
+  const m=t.slice(k).match(/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/);if(!m)bad();k+=m[0].length;return Number(m[0])}
+ try{const v=sum();return k===t.length?v*f:NaN}catch(e){return NaN}}
+function checkNum(c,s,raw){if(!String(raw).trim())return;const vs=[parse(raw),evalExpr(raw,s.u)].filter(isFinite);if(vs.length)return judge(c,s,raw,vs);
+ const help='<div class="fb hi">Non ho capito il numero. Puoi scrivere 0,0007 oppure 7·10^-4 oppure 7e-4, anche con il calcolo.</div>';
+ if(!SAMPLE||busy){$('#fb').innerHTML=help;return}
+ const st=R.step,run=R;busy=true;$('#chk').disabled=true;$('#fb').innerHTML='<div class="fb hi">Sto leggendo la tua risposta…</div>';
+ const here=()=>R===run&&R.cards[R.pos]===c&&R.step===st&&$('#chk');
+ SAMPLE(`Uno studente ha scritto una risposta numerica a un esercizio di chimica. Trascrivi il valore che ha scritto, senza correggerlo e senza risolvere tu l'esercizio. Se è un calcolo, eseguilo così com'è.${s.u?' Converti in '+s.u+' se ha usato un\'altra unità.':''}\nRispondi SOLO con un numero tipo 7e-4, oppure NO se non c'è un valore chiaro.\nRisposta dello studente: «${String(raw).slice(0,200)}»`,{cache:false,modelTier:'quick'})
+  .then(r=>{busy=false;if(!here())return;$('#chk').disabled=false;const v=Number(String(r.text).trim()||NaN);if(isFinite(v))judge(c,s,raw,[v]);else $('#fb').innerHTML=help})
+  .catch(()=>{busy=false;if(here()){$('#chk').disabled=false;$('#fb').innerHTML=help}})}
+function judge(c,s,raw,vs){const v=vs[vs.length-1];
+ const as=[].concat(s.a),ok=vs.some(v=>as.some(a=>s.k==='p'?Math.abs(v-a)<=0.04:Math.abs(v-a)<=0.06*Math.abs(a)));
+ if(R.tries===0&&!c.redo){R.total++;ANS++;if(ok)R.score++}
+ if(ok){R.step++;R.tries=0;drawProb(c);return}
+ R.tries++;c.lastWrong=raw;
+ const close=s.k!=='p'&&v!==0&&as.some(a=>{const lg=Math.log10(Math.abs(v/a));return Math.round(lg)!==0&&Math.abs(lg-Math.round(lg))<0.03});
+ if(R.tries===1){$('#fb').innerHTML=`<div class="fb no"><b>Non ancora.</b> ${close?'Le cifre sono giuste ma l\'esponente no: controlla le potenze di 10. ':''}Indizio: ${s.h||'rileggi la spiegazione.'}</div><div class="nav2"><button class="btn g" id="sh">Mostrami la risposta</button></div>`;$('#sh').onclick=()=>reveal(c,s)}
+ else reveal(c,s)}
+function reveal(c,s){s.shown=true;$('#fb').innerHTML=`<div class="fb no">La risposta è <b>${nice([].concat(s.a)[0],s.k)}${s.u?' '+s.u:''}</b>. ${s.h||''}</div><div class="nav2"><button class="btn" id="go">Ok, continuo</button></div>`;$('#go').onclick=()=>{R.step++;R.tries=0;drawProb(c)};$('#go').focus({preventScroll:true})}
+function back(){if(R.pos>0){R.pos--;R.tries=0;draw();window.scrollTo({top:0})}}
+function next(){R.pos++;R.max=Math.max(R.max||0,R.pos);R.step=0;R.tries=0;if(R.train&&R.pos>=R.cards.length)R.cards.push(genCard(R.l.gen));draw();window.scrollTo({top:0})}
+function endScreen(){const pct=R.total?Math.round(R.score/R.total*100):0;if(!R.train&&R.total){P.sc[R.l.id]=Math.max(P.sc[R.l.id]||0,pct);save()}R.ended=true;persist();
+ const voto=Math.round((2+8*R.score/Math.max(1,R.total))*2)/2,min=Math.round((Date.now()-R.t0)/60000);
+ $('#bar').style.width='100%';
+ $('#card').innerHTML=`<div class="kind">${R.l.test?'Verifica finita':'Lezione finita'}</div><div class="res">${pct}%</div><p>${R.score} risposte giuste al primo colpo su ${R.total}.${R.l.test?` Voto indicativo: <b>${String(voto).replace('.',',')}</b> · tempo: ${min} min.`:''}</p><p>${!R.total?'Hai saltato tutti gli esercizi.':pct>=80?'Ottimo: passa alla prossima.':pct>=50?'Ci sei quasi: fai qualche esercizio di allenamento.':'Rifai la lezione con calma: rileggi le spiegazioni.'}</p><div class="nav2">${R.l.gen&&!R.l.test?'<button class="btn" id="tr">Allenamento infinito</button>':''}${R.l.test?'<button class="btn" id="re">Nuova verifica</button>':'<button class="btn g" id="re">Rifai la lezione</button>'}${R.i+1<LESSONS.length?'<button class="btn g" id="nl">Prossima lezione</button>':''}</div>`;
+ const tr=$('#tr');if(tr)tr.onclick=()=>{R.train=true;R.ended=false;R.cards=[genCard(R.l.gen)];R.pos=0;R.step=0;R.score=0;R.total=0;draw()};
+ $('#re').onclick=()=>start(R.i,true);const nl=$('#nl');if(nl)nl.onclick=()=>{location.hash='lezione-'+LESSONS[R.i+1].id}}
+
+/* ---- modalità concentrazione ---- */
+const IDLE=75000;let F=null,AC=null,last=Date.now(),away=0;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+P.days=P.days||{};P.th=P.th||[];
+const showToday=()=>{const n=P.days[today()]||0;$('#today').textContent=n?`Oggi hai fatto ${n} ${n===1?'blocco':'blocchi'}. Obiettivo: almeno 4.`:'Oggi: ancora nessun blocco. Obiettivo: almeno 4.'};
+$('#fles').innerHTML=LESSONS.map((l,i)=>`<option value="${l.id}">Lezione ${i}: ${l.t}</option>`).join('');
+{const ft=LESSONS.find(l=>P.sc[l.id]==null);if(ft)$('#fles').value=ft.id}
+showToday();
+function beep(f=660,ms=180,n=2){try{if(!AC)return;for(let i=0;i<n;i++){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+i*0.28;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);o.start(t);o.stop(t+ms/1000+0.05)}}catch(e){}}
+const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+function ov(html){$('#ovc').innerHTML=html;$('#ov').classList.add('on');const b=$('#ovc').querySelector('button,input');if(b)b.focus()}
+const ovOff=()=>$('#ov').classList.remove('on');
+const ovOn=()=>$('#ov').classList.contains('on');
+function startBlock(dur,les){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+ F={mode:'work',dur,end:Date.now()+dur*60000,back:0,ans0:ANS,les,thStart:P.th.length};P.F=F;save();last=Date.now();$('#fchip').classList.add('on');ovOff();
+ if(les)location.hash='lezione-'+les;tick()}
+$('#fgo').onclick=()=>startBlock(+$('#fdur').value,$('#fles').value);
+$('#fst').onclick=()=>{if(!F)return;const was=F;F=null;$('#fchip').classList.remove('on');ov(`<div class="kind">Blocco fermato</div><h3>Ok, ti sei fermato prima.</h3><p>Hai risposto a ${ANS-was.ans0} domande in questo blocco. Quando riparti, anche 15 minuti vanno bene.</p><div class="nav2"><button class="btn" id="ok1">Chiudi</button></div>`);$('#ok1').onclick=ovOff};
+$('#fth').onclick=()=>{ov(`<div class="kind">Parcheggia il pensiero</div><h3>Scrivilo in poche parole. Ci pensi in pausa.</h3><div class="inrow"><input id="thi" placeholder="es. rispondere a Luca" autocomplete="off"><button class="btn" id="ths">Salva e torno</button></div><div class="nav2"><button class="btn g" id="thx">Annulla</button></div>`);const sv=()=>{const v=$('#thi').value.trim();if(v){P.th.push(v);save()}ovOff();last=Date.now()};$('#ths').onclick=sv;$('#thi').onkeydown=e=>{if(e.key==='Enter')sv()};$('#thx').onclick=ovOff};
+['click','keydown','input','scroll','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{last=Date.now()},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!F||F.mode!=='work')return;if(document.hidden)away=Date.now();else if(away){const s=Math.round((Date.now()-away)/1000);away=0;if(s>8){F.back++;ov(`<div class="kind">Bentornato</div><h3>Sei stato via ${s} secondi.</h3><p>Il timer è andato avanti. Rimettiti sull'esercizio: rileggi la domanda e scrivi il prossimo passaggio.</p><div class="nav2"><button class="btn" id="ok2">Riprendo</button></div>`);$('#ok2').onclick=()=>{ovOff();last=Date.now()}}}});
+function idleNudge(){F.back++;beep(520,160,1);const hint=document.body.classList.contains('inl')?'Rileggi solo la domanda che hai davanti e scrivi il prossimo numero, anche se non sei sicuro.':'Apri la lezione del tuo obiettivo e fai la prima domanda.';
+ ov(`<div class="kind">Ti sei perso un attimo?</div><h3>Succede a tutti. L'importante è tornare in fretta.</h3><p>${hint}</p><p class="unit">Volte in cui sei tornato in questo blocco: ${F.back}. Ogni volta che torni, alleni la concentrazione.</p><div class="nav2"><button class="btn" id="ok3">Ci sono, torno</button></div>`);$('#ok3').onclick=()=>{ovOff();last=Date.now()}}
+function tick(){if(!F){if(P.F){P.F=null;save()}return}P.F=F;const left=F.end-Date.now();$('#ftm').textContent=mmss(left);$('#fmd').textContent=F.mode==='work'?'studio':'pausa';
+ if(F.mode==='work'){
+  if(!ovOn()&&!document.hidden&&Date.now()-last>IDLE)idleNudge();
+  if(left<=0){beep(880,220,3);P.days[today()]=(P.days[today()]||0)+1;save();showToday();const n=P.days[today()],long=n%4===0,pm=long?20:5,th=P.th.slice(F.thStart);
+   F.mode='break';F.end=Date.now()+pm*60000;
+   ov(`<div class="kind">Blocco finito</div><div class="big">${ANS-F.ans0}</div><p>risposte date in questo blocco · blocchi oggi: <b>${n}</b></p><h3>Pausa di ${pm} minuti</h3><p>Alzati, bevi un bicchiere d'acqua, muoviti un po'. Ora puoi guardare fuori dalla finestra quanto vuoi: guarda lontano, fa riposare gli occhi.</p>${th.length?`<p><b>I pensieri che hai parcheggiato:</b></p><ul>${th.map(t=>`<li>${t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}</li>`).join('')}</ul>`:''}<div class="nav2"><button class="btn g" id="sk">Salto la pausa</button><button class="btn" id="ok4">Vado in pausa</button></div>`);
+   $('#ok4').onclick=ovOff;$('#sk').onclick=()=>startBlock(F.dur,0)}}
+ else if(left<=0){beep(660,180,2);const d=F.dur;F=null;$('#fchip').classList.remove('on');ov(`<div class="kind">Pausa finita</div><h3>Pronto per il prossimo blocco?</h3><p>Ricomincia da dove eri rimasto. Prima di partire, scegli cosa vuoi finire in questo blocco.</p><div class="nav2"><button class="btn g" id="no5">Basta per ora</button><button class="btn" id="ok5">Inizia altri ${d} minuti</button></div>`);$('#ok5').onclick=()=>startBlock(d,0);$('#no5').onclick=ovOff;return}
+}
+/* ---- simulazione verifica (struttura: 1 teoria · 2 stechiometria · 3 pH e titolazioni) ---- */
+const XSUP='⁰¹²³⁴⁵⁶⁷⁸⁹',XSUB='₀₁₂₃₄₅₆₇₈₉';
+const NRM=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>XSUP.indexOf(c)).replace(/[₀-₉]/g,c=>XSUB.indexOf(c)).replace(/⁺/g,'+').replace(/[⁻−–—]/g,'-').replace(/[\[\](){}]/g,'').replace(/[’`]/g,"'").replace(/\s+/g,' ').trim();
+const NRB=s=>NRM(s).replace(/[\s'.]/g,'');
+const DEFS=[
+['acido secondo Arrhenius','Sostanza che in soluzione acquosa libera (si dissocia formando) ioni H⁺.',[['acqua','acquos'],['liber','dissoc','produc','rilasc','form','cede','dona'],['h+','idrogen','h3o+','proton']]],
+['base secondo Arrhenius','Sostanza che in soluzione acquosa libera (si dissocia formando) ioni OH⁻.',[['acqua','acquos'],['liber','dissoc','produc','rilasc','form'],['oh-','oh','ossidril','idrossid']]],
+['acido secondo Brønsted-Lowry','Specie che cede (dona) ioni H⁺, cioè protoni, a un\'altra specie.',[['ced','don','perd','liber','trasfer'],['h+','proton','idrogen']]],
+['base secondo Brønsted-Lowry','Specie che accetta ioni H⁺ (protoni) da un\'altra specie.',[['accett','acquist','ricev','prend','lega','cattur'],['h+','proton','idrogen']]],
+['acido secondo Lewis','Specie che accetta una coppia di elettroni (doppietto elettronico) formando un legame covalente dativo.',[['accett','ricev','acquist'],['coppia','doppiett','due elettroni','2 elettroni']]],
+['base secondo Lewis','Specie che dona (mette a disposizione) una coppia di elettroni formando un legame covalente dativo.',[['don','ced','mette a disposizione','fornisc','condivid'],['coppia','doppiett','due elettroni','2 elettroni']]],
+['coppia acido-base coniugata','Due specie che differiscono per un solo ione H⁺ (es. CH₃COOH / CH₃COO⁻).',[['differisc','distingu','differenz','divers'],['h+','proton','idrogen']]],
+['sostanza anfiprotica','Specie che può sia donare sia accettare protoni (H⁺): es. H₂O, HCO₃⁻.',[['don','ced','perd'],['accett','ricev','acquist'],['proton','h+','idrogen']]],
+['sostanza anfotera','Sostanza che reagisce sia con gli acidi sia con le basi (es. l\'acqua).',[['reag','comport','agisc'],['acid'],['bas']]],
+['autoprotolisi dell\'acqua','Reazione in cui due molecole d\'acqua si scambiano uno ione H⁺: H₂O + H₂O ⇌ H₃O⁺ + OH⁻.',[['acqua','h2o'],['scambi','trasferi','cede','passa','don'],['h3o+','idronio','oh-','ossidril']]],
+['pH','Il logaritmo cambiato di segno (negativo) della concentrazione degli ioni H⁺: pH = −log[H⁺].',[['log'],['negativ','segno','meno','-log','oppost'],['h+','h3o+','idrogen','idronio']]],
+['prodotto ionico dell\'acqua (Kw)','Il prodotto [H⁺]·[OH⁻] nell\'acqua; a 25 °C vale 1,0·10⁻¹⁴ e dipende dalla temperatura.',[['prodott','per','·','x','*'],['h+','h3o+','idrogen','idronio'],['oh-','ossidril','idrossid'],['10-14','10^-14','e-14','temperatura','25']]],
+['acido forte','Acido che in acqua si dissocia (ionizza) completamente, al 100% (Ka ≫ 1).',[['dissoc','ioniz','scind'],['complet','totalment','100','tutto','del tutto']]],
+['acido debole','Acido che in acqua si dissocia solo in parte: si stabilisce un equilibrio, con Ka piccola.',[['dissoc','ioniz','scind'],['parzial','in parte','poco','non complet','solo una parte','equilibri']]],
+['idrolisi salina','Reazione fra gli ioni del sale disciolto e le molecole d\'acqua, che porta a una variazione del pH.',[['ion','sale'],['acqua','h2o'],['ph','acid','basic']]],
+['soluzione tampone','Soluzione con una coppia acido-base coniugata (acido debole + sua base coniugata) che non ha variazioni apprezzabili di pH se aggiungi piccole quantità di acidi o basi forti.',[['debol','coniugat'],['ph'],['costant','non varia','non cambia','stabil','mantien','resist','variazion','poco']]],
+['titolazione','Tecnica di analisi quantitativa che trova la concentrazione incognita di una soluzione (da titolare) con una soluzione titolante a concentrazione nota.',[['concentrazion'],['incognit','sconosciut','non nota','da determinar','ignot','trovar'],['nota','conosciut','titolant']]],
+['punto di equivalenza','Momento della titolazione in cui le moli di titolante aggiunte sono uguali (equivalenti) alle moli della sostanza da titolare.',[['mol'],['ugual','equivalent','stess','pari','='],['titolant','aggiunt','acido','base']]],
+['indicatore acido-base','Acido o base debole che assume almeno due colori diversi a seconda del pH (forma acida e forma basica).',[['debol','acido','base'],['color'],['ph','viragg']]],
+['neutralizzazione (salificazione)','Reazione tra un acido e una base che forma un sale e acqua (es. HCl + NaOH → NaCl + H₂O).',[['acid'],['bas'],['sale'],['acqua','h2o']]],
+['ioni spettatori','Ioni che vengono da acidi o basi forti e non reagiscono con l\'acqua, quindi non cambiano il pH (es. Na⁺, Cl⁻).',[['non reag','non partecip','non modific','non cambi','non influ','non interag','invariat'],['acqua','ph','reazion']]],
+['reagente limitante','Il reagente che si consuma per primo (completamente) e decide quanta quantità di prodotto si forma.',[['consum','finisc','esaurisc','termin','primo'],['prodott','quantit','determin','limit','decid']]],
+['reagente in eccesso','Il reagente che avanza (ne resta una parte) quando la reazione è finita.',[['avanz','riman','resta','non si consuma','sovrabbond','in piu'],['reazion','fine','finit','termin','limitante','consum']]],
+['resa teorica','La massima quantità di prodotto calcolata con la stechiometria della reazione (a partire dal limitante).',[['massim','tutto','teoric'],['prodott'],['stechiometr','calcol','equazion','reazion','limitante']]],
+['resa percentuale','Resa effettiva (quella ottenuta davvero) divisa per la resa teorica, per 100.',[['effettiv','reale','ottenut','sperimental','vera'],['teoric','massim'],['100','percent','%']]],
+['mole','Quantità di sostanza che contiene 6,02·10²³ particelle (numero di Avogadro).',[['6,02','6.02','avogadro','602'],['particell','atom','molecol','entita','unita']]]
+];
+const CMP=[
+['Secondo Brønsted-Lowry un acido ___ ioni H⁺ e una base li ___.',[['cede','dona','libera','perde','trasferisce'],['accetta','acquista','riceve','prende']]],
+['Secondo Lewis un acido accetta una ___ di elettroni, una base la ___.',[['coppia','doppietto'],['dona','cede','fornisce','mette a disposizione']]],
+['Il pH si calcola come pH = ___.',[['-log[h+]','-log[h3o+]','-log h+','-log h3o+','-log(h+)']]],
+['A 25 °C il prodotto ionico dell\'acqua vale Kw = ___ e quindi pH + pOH = ___.',[[1e-14],[14]]],
+['Una soluzione è acida se il pH è ___ di 7 e basica se è ___ di 7.',[['minore','piu piccolo','inferiore','<','meno'],['maggiore','piu grande','superiore','>','piu alto']]],
+['Un acido forte in acqua si dissocia ___, un acido debole solo ___.',[['completamente','totalmente','del tutto','al 100','100%','tutto'],['parzialmente','in parte','poco','una parte']]],
+['Più un acido è forte, più la sua base coniugata è ___.',[['debole']]],
+['Ka · Kb = ___',[['kw',1e-14]]],
+['La base coniugata di NH₄⁺ è ___; l\'acido coniugato di CH₃COO⁻ è ___.',[['nh3','ammoniaca'],['ch3cooh','acido acetico']]],
+['Un sale di acido forte e base debole (es. NH₄Cl) dà una soluzione ___; un sale di acido debole e base forte (es. CH₃COONa) dà una soluzione ___.',[['acida'],['basica','alcalina']]],
+['Una soluzione tampone contiene un acido ___ e la sua ___ coniugata.',[['debole'],['base']]],
+['Un tampone funziona al massimo quando il pH è uguale al ___.',[['pka']]],
+['Nella titolazione la soluzione a concentrazione nota si chiama ___ e si aggiunge con la ___.',[['titolante'],['buretta']]],
+['Al punto di equivalenza le moli di H⁺ sono ___ alle moli di OH⁻.',[['uguali','pari','equivalenti','identiche','=','uguale']]],
+['Il reagente che si consuma per primo si chiama reagente ___ e decide quanto ___ si forma.',[['limitante'],['prodotto','prodotti']]],
+['Resa percentuale = resa ___ / resa ___ × 100.',[['effettiva','reale','ottenuta','sperimentale'],['teorica']]],
+['Le moli si calcolano come n = massa / ___; in una soluzione n = M × ___.',[['massa molare','mm','pm','peso molecolare','massa molecolare'],['volume','v','v(l)','litri','l']]],
+['Gli ioni Na⁺ e Cl⁻ non reagiscono con l\'acqua: si chiamano ioni ___.',[['spettatori','spettatore']]],
+['L\'acqua può sia cedere sia accettare protoni: è una sostanza ___.',[['anfiprotica','anfotera']]],
+['In un acido poliprotico come H₂SO₄ la Ka₂ è sempre ___ della Ka₁.',[['minore','piu piccola','inferiore','<']]]
+];
+const VFS=TEO.filter(c=>c.q.startsWith('Vero o falso? ')).map(c=>[c.q.slice(14),c.o[0]==='Vero',c.why]);
+const LT='abcdefghijkl';
+const pHof=c=>{const s=c.steps.find(s=>!s.o&&/^pH\b/.test(s.q)&&s.k==='p');return s?[].concat(s.a)[0]:null};
+const XG={
+ stech:()=>clone(G.stech()),
+ acido:()=>{for(let i=0;i<80;i++){const c=G[pick(['forti','deboli'])](),p=pHof(c);if(p!=null&&p<7)return clone(c)}return clone(G.forti())},
+ base:()=>{for(let i=0;i<80;i++){const c=G[pick(['forti','deboli'])](),p=pHof(c);if(p!=null&&p>7)return clone(c)}return clone(G.forti())},
+ tit:()=>{for(let i=0;i<80;i++){const c=G.titolazione();if(!/Mescoli/.test(c.q))return clone(c)}return clone(G.titolazione())},
+ mix:()=>{for(let i=0;i<80;i++){const c=G.titolazione();if(/Mescoli/.test(c.q))return clone(c)}return clone(G.titolazione())},
+ any:()=>clone(G.titolazione())
+};
+const pk=(n,len)=>shuf([...Array(len).keys()]).slice(0,n);
+function xNew(mode){const full=mode==='full';
+ const pb=(t,title,pts,part,avoid)=>{let c=XG[t]();for(let i=0;i<20&&avoid&&c.q===avoid;i++)c=XG[t]();return{part,kind:'pb',title,pts,c}};
+ const s1=pb('stech','Calcoli stechiometrici: reagente limitante e resa',full?5:4,1);
+ const ex=[
+  {part:0,kind:'def',title:'Scrivi la definizione',pts:full?6:2,list:pk(full?3:1,DEFS.length)},
+  {part:0,kind:'cmp',title:'Completa le frasi',pts:full?4:2,list:pk(full?4:2,CMP.length)},
+  {part:0,kind:'vf',title:'Vero o falso',pts:full?4:2,list:pk(full?8:4,VFS.length)},
+  s1];
+ if(full){ex.push(pb('stech','Calcoli stechiometrici: reagente limitante e resa',5,1,s1.c.q));
+  ex.push(pb('acido','Calcolo del pH di un acido',3,2),pb('base','Calcolo del pH di una base',3,2),pb('tit','Titolazione',3,2),pb('mix','Acido e base mescolati: pH finale',3,2))}
+ else ex.push(pb(pick(['acido','base']),'Calcolo del pH',2,2),pb('any','Titolazione',3,2));
+ return{mode,ex,ans:{},ov:{},help:{},chat:{},done:false,t0:Date.now()}}
+const XPART=['Teoria di acidi e basi','Esercizi di calcoli stechiometrici, resa, reagenti limitanti','Calcolo del pH acido e basico ed esercizi di titolazione'];
+let E=null;
+const xKey=m=>'ab3x_'+m;
+const xSave=()=>{if(E)try{localStorage.setItem(xKey(E.mode),JSON.stringify(E))}catch(e){}};
+const fp=x=>String(Math.round(x*4)/4).replace('.',',');
+function blankOk(v,acc){if(!String(v||'').trim())return false;const n=NRB(v);
+ return acc.some(a=>{if(typeof a==='number'){const vs=[parse(v),evalExpr(v,'')].filter(isFinite);return vs.some(x=>Math.abs(x-a)<=0.06*Math.abs(a))}const b=NRB(a);return n===b||(b.length>=4&&n.includes(b))})}
+function stepOk(s,v){if(v==null||!String(v).trim())return false;if(s.o)return +v===0;
+ const vs=[parse(v),evalExpr(v,s.u)].filter(isFinite),as=[].concat(s.a);return vs.some(x=>as.some(a=>s.k==='p'?Math.abs(x-a)<=0.04:Math.abs(x-a)<=0.06*Math.abs(a)))}
+function defFrac(text,groups){const n=NRM(text||'');const found=groups.map(g=>g.some(w=>n.includes(NRM(w))));const f=found.filter(Boolean).length/groups.length;return{found,f:f>=0.99?1:f>=0.5?0.5:0}}
+function xScore(ei){const x=E.ex[ei];if(E.help[ei]==='pre')return 0;let s=0;
+ if(x.kind==='def')x.list.forEach((d,k)=>{const key=ei+'-'+k,o=E.ov[key];s+=(o!=null?o:defFrac(E.ans[key],DEFS[d][2]).f)/x.list.length});
+ if(x.kind==='cmp')x.list.forEach((d,k)=>{const bl=CMP[d][1];bl.forEach((acc,b)=>{if(blankOk(E.ans[ei+'-'+k+'-'+b],acc))s+=1/bl.length/x.list.length})});
+ if(x.kind==='vf')x.list.forEach((d,k)=>{const v=E.ans[ei+'-'+k];if(v!=null&&(v==='V')===VFS[d][1])s+=1/x.list.length});
+ if(x.kind==='pb')x.c.steps.forEach((st,k)=>{if(stepOk(st,E.ans[ei+'-'+k]))s+=1/x.c.steps.length});
+ return s*x.pts}
+const mark=ok=>`<span class="mk ${ok?'y':'n'}">${ok?'✓':'✗'}</span>`;
+const sv=s=>s.o?s.o[0]:nice([].concat(s.a)[0],s.k)+(s.u?' '+s.u:'');
+function xHow(ei){const x=E.ex[ei];
+ if(x.kind==='pb')return `<ol class="howl">${x.c.steps.map((s,k)=>`<li><b>${LT[k]})</b> ${s.q} <b>${sv(s)}</b>${s.h?`<div class="unit">${s.h}</div>`:''}</li>`).join('')}</ol>${x.c.end?`<p>${x.c.end}</p>`:''}`;
+ if(x.kind==='def')return x.list.map((d,k)=>`<p><b>${LT[k]}) ${DEFS[d][0]}:</b> ${DEFS[d][1]}<br><span class="unit">Parole che non devono mancare: ${DEFS[d][2].map(g=>g[0]).join(' · ')}</span></p>`).join('');
+ if(x.kind==='cmp')return x.list.map((d,k)=>{let b=0;return `<p><b>${LT[k]})</b> ${CMP[d][0].replace(/___/g,()=>{const a=CMP[d][1][b++][0];return `<b class="key">${typeof a==='number'?sci(a):a.replace(/-log/,'−log')}</b>`})}</p>`}).join('');
+ return x.list.map((d,k)=>`<p><b>${LT[k]}) ${VFS[d][1]?'Vero':'Falso'}.</b> ${VFS[d][0]}<br><span class="unit">${VFS[d][2]}</span></p>`).join('')}
+function xBody(ei){const x=E.ex[ei],D=E.done,A=E.ans;let h='';
+ if(x.kind==='def')x.list.forEach((d,k)=>{const key=ei+'-'+k;h+=`<div class="sub col"><span class="lab">${LT[k]}) ${DEFS[d][0]}</span><textarea class="xa" data-k="${key}" rows="3" ${D?'disabled':''} placeholder="Scrivi la definizione con parole tue">${esc(A[key]||'')}</textarea>`;
+  if(D&&E.help[ei]!=='pre'){const r=defFrac(A[key],DEFS[d][2]),o=E.ov[key],f=o!=null?o:r.f;h+=`<div class="fb ${f===1?'ok':f>0?'hi':'no'}"><b>${f===1?'Completa':f>0?'Mezza':'Mancano i punti chiave'}</b> (${fp(f*x.pts/x.list.length)} punti). Risposta modello: ${DEFS[d][1]}<br>${r.found.some(v=>!v)?`<span class="unit">Ti mancava: ${DEFS[d][2].filter((g,j)=>!r.found[j]).map(g=>g[0]).join(' · ')}</span><br>`:''}<span class="unit">La correzione automatica cerca le parole chiave. Se la tua era giusta con altre parole, correggi tu:</span> <span class="ovs">${[[0,'0'],[0.5,'metà'],[1,'tutto']].map(([v,l])=>`<button class="vfb${o===v?' on':''}" data-ov="${key}" data-v="${v}">${l}</button>`).join('')}</span></div>`}
+  h+='</div>'});
+ if(x.kind==='cmp')x.list.forEach((d,k)=>{let b=0;h+=`<div class="sub cmp"><span class="lab">${LT[k]})</span> <span>${CMP[d][0].replace(/___/g,()=>{const key=ei+'-'+k+'-'+b,acc=CMP[d][1][b++];return `<input class="xa blank" data-k="${key}" value="${esc(A[key]||'')}" ${D?'disabled':''} autocomplete="off" aria-label="spazio da completare">${D&&E.help[ei]!=='pre'?mark(blankOk(A[key],acc))+(blankOk(A[key],acc)?'':` <b class="key">${typeof acc[0]==='number'?sci(acc[0]):acc[0].replace(/-log/,'−log')}</b>`):''}`})}</span></div>`});
+ if(x.kind==='vf')x.list.forEach((d,k)=>{const key=ei+'-'+k,v=A[key];h+=`<div class="sub vf"><span class="vfbs">${['V','F'].map(t=>`<button class="vfb${v===t?' on':''}" data-k="${key}" data-v="${t}" ${D?'disabled':''}>${t}</button>`).join('')}</span><span><b>${LT[k]})</b> ${VFS[d][0]}${D&&E.help[ei]!=='pre'?` ${mark(v!=null&&(v==='V')===VFS[d][1])}${(v==='V')===VFS[d][1]&&v!=null?'':` <b>${VFS[d][1]?'Era vero':'Era falso'}</b>`}<div class="unit">${VFS[d][2]}</div>`:''}</span></div>`});
+ if(x.kind==='pb'){h+=`<div class="q">${x.c.q}</div>`;x.c.steps.forEach((s,k)=>{const key=ei+'-'+k,v=A[key],ok=D&&stepOk(s,v);h+=`<div class="sub"><span class="lab">${LT[k]}) ${s.q}</span>`;
+  if(s.o)h+=`<span class="vfbs">${s.order.map(j=>`<button class="vfb${v!=null&&+v===j?' on':''}" data-k="${key}" data-v="${j}" ${D?'disabled':''}>${s.o[j]}</button>`).join('')}</span>`;
+  else h+=`<span class="iu"><input class="xa num" data-k="${key}" value="${esc(v||'')}" ${D?'disabled':''} inputmode="text" autocomplete="off" placeholder="${s.k==='p'?'es. 4,74':s.u==='%'?'es. 85':'es. 0,25'}" aria-label="risposta ${LT[k]}">${s.u?`<span class="unit">${s.u}</span>`:''}</span>`;
+  if(D&&E.help[ei]!=='pre')h+=mark(ok)+(ok?'':` <span class="unit">giusto: <b>${sv(s)}</b></span>`);
+  h+='</div>'})}
+ return h}
+function xRender(){const tot=E.ex.reduce((a,x)=>a+x.pts,0),full=E.mode==='full';let h='',last=-1;
+ if(E.done){const got=E.ex.reduce((a,_,i)=>a+xScore(i),0),voto=Math.max(2,Math.round(got/tot*20)/2),parts=[0,1,2].map(p=>{const xs=E.ex.map((x,i)=>[x,i]).filter(([x])=>x.part===p);return[xs.reduce((a,[,i])=>a+xScore(i),0),xs.reduce((a,[x])=>a+x.pts,0)]});
+  h+=`<div class="card xres"><div class="kind">Verifica consegnata</div><div class="res">${String(voto).replace('.',',')}</div><p>Punti: <b>${fp(got)} su ${tot}</b> · tempo: ${Math.round(((E.t1||Date.now())-E.t0)/60000)} min. Voto indicativo (6 = 60% dei punti).</p><table>${parts.map((p,i)=>`<tr><td>${i+1}. ${XPART[i]}</td><td><b>${fp(p[0])}/${p[1]}</b> ${p[0]>=0.6*p[1]?'<span class="mk y">ok</span>':'<span class="mk n">da ripassare</span>'}</td></tr>`).join('')}</table><p>Sotto ogni esercizio trovi cosa era giusto. Premi <b>Come si fa?</b> per vedere tutti i passaggi.</p><div class="nav2"><button class="btn" id="xnew">Nuova verifica</button></div></div>`}
+ else h+=`<div class="card xhead"><div class="kind">${full?'Verifica di prova completa · circa 50 minuti':'Mini verifica · circa 20 minuti'} · ${tot} punti</div><h2>Verifica di chimica: acidi e basi</h2><p>Fai come in classe: scrivi tutte le risposte, poi premi <b>Consegna</b> in fondo. La correzione arriva solo alla fine.</p><p class="unit">Ogni esercizio ha <b>Come si fa?</b> (la soluzione passo per passo: se la apri prima di consegnare, quell'esercizio vale 0) e <b>Chiedi</b>, per farti spiegare l'esercizio. Numeri: scrivi 1,8e-5 oppure 1,8*10^-5. Le risposte restano salvate anche se chiudi la pagina.</p></div>`;
+ E.ex.forEach((x,ei)=>{if(x.part!==last){last=x.part;h+=`<div class="part">${x.part+1}. ${XPART[x.part]}</div>`}
+  const hs=E.help[ei]||E.done;
+  h+=`<div class="ex card" id="ex${ei}"><div class="exh"><b>Esercizio ${ei+1}.</b> ${x.title} <span class="pts">(${x.pts} punti)</span>${E.done?` <span class="mk ${xScore(ei)>=0.6*x.pts?'y':'n'}">${fp(xScore(ei))}/${x.pts}</span>`:''}${E.help[ei]==='pre'?' <span class="unit">· soluzione guardata prima di consegnare: 0 punti</span>':''}</div>${xBody(ei)}
+  <div class="xtools"><button class="btn g sm" data-how="${ei}">Come si fa?</button><button class="btn g sm xaskb" data-ask="${ei}">Chiedi</button></div><div class="howbox" id="how${ei}">${hs&&E.open&&E.open[ei]?xHow(ei):''}</div>
+  <div class="eask" id="ask${ei}" hidden><div class="xchat">${(E.chat[ei]||[]).map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.show||m.content):fmt(m.content)}</div>`).join('')}</div><div class="chips"><button class="chip" data-xq="${ei}" data-q="Come si fa questo esercizio? Spiegami il metodo passo per passo, partendo da zero.">Come si fa?</button><button class="chip" data-xq="${ei}" data-q="Dammi solo un indizio per iniziare, senza la soluzione.">Solo un indizio</button><button class="chip" data-xq="${ei}" data-q="Ho sbagliato: dimmi dove ho sbagliato guardando le mie risposte.">Dove ho sbagliato?</button></div><div class="inrow"><input class="xaskq" id="xq${ei}" placeholder="Scrivi la tua domanda su questo esercizio…" autocomplete="off"><button class="btn" data-xs="${ei}">Chiedi</button></div></div></div>`});
+ if(!E.done)h+=`<div class="nav2"><button class="btn" id="xgo">Consegna la verifica</button></div>`;
+ $('#xs').innerHTML=h;$('#xt').textContent=full?'Verifica di prova':'Mini verifica';
+ const nw=$('#xnew');if(nw)nw.onclick=()=>{E=xNew(E.mode);xSave();xRender();window.scrollTo(0,0)};
+ const go=$('#xgo');if(go)go.onclick=xConsegna;xTick()}
+function xMissing(){let n=0;E.ex.forEach((x,ei)=>{if(x.kind==='pb')x.c.steps.forEach((_,k)=>{if(!String(E.ans[ei+'-'+k]??'').trim())n++});else if(x.kind==='cmp')x.list.forEach((d,k)=>CMP[d][1].forEach((_,b)=>{if(!String(E.ans[ei+'-'+k+'-'+b]??'').trim())n++}));else x.list.forEach((_,k)=>{if(!String(E.ans[ei+'-'+k]??'').trim())n++})});return n}
+function xConsegna(){const n=xMissing();const doIt=()=>{ovOff();E.done=true;E.t1=Date.now();const tot=E.ex.reduce((a,x)=>a+x.pts,0),got=E.ex.reduce((a,_,i)=>a+xScore(i),0);P.ex=P.ex||{};P.ex[E.mode]=Math.max(2,Math.round(got/tot*20)/2);save();xSave();xRender();window.scrollTo(0,0)};
+ if(!n)return doIt();ov(`<div class="kind">Consegna</div><h3>Ci sono ${n} risposte vuote.</h3><p>In classe una risposta vuota vale 0: prova a scrivere qualcosa, anche solo il primo passaggio.</p><div class="nav2"><button class="btn g" id="xno">Torno a scrivere</button><button class="btn" id="xyes">Consegno lo stesso</button></div>`);$('#xno').onclick=ovOff;$('#xyes').onclick=doIt}
+function xTick(){const t=$('#xtm');if(!t||!E||!document.body.classList.contains('inx'))return;t.textContent=E.done?'consegnata':mmss(Date.now()-E.t0).replace(/^-/,'')}
+setInterval(xTick,1000);
+function xExText(ei){const x=E.ex[ei],A=E.ans,d=document.createElement('div');let t=`Esercizio ${ei+1} della ${E.mode==='full'?'verifica di prova':'mini verifica'}, parte "${XPART[x.part]}": ${x.title}.\n`;
+ if(x.kind==='pb')t+=`Testo: ${x.c.q}\nRichieste con risultato corretto e risposta dello studente:\n`+x.c.steps.map((s,k)=>`${LT[k]}) ${s.q} giusto: ${sv(s)}${s.h?' (metodo: '+s.h+')':''} · studente: ${s.o?(A[ei+'-'+k]!=null?s.o[+A[ei+'-'+k]]:'(vuoto)'):(A[ei+'-'+k]||'(vuoto)')}`).join('\n');
+ if(x.kind==='def')t+=x.list.map((dd,k)=>`${LT[k]}) definizione di "${DEFS[dd][0]}". Risposta modello della prof: ${DEFS[dd][1]} · studente ha scritto: ${A[ei+'-'+k]||'(vuoto)'}`).join('\n');
+ if(x.kind==='cmp')t+=x.list.map((dd,k)=>`${LT[k]}) ${CMP[dd][0]} · soluzione: ${CMP[dd][1].map(a=>a[0]).join(' / ')} · studente: ${CMP[dd][1].map((_,b)=>A[ei+'-'+k+'-'+b]||'(vuoto)').join(' / ')}`).join('\n');
+ if(x.kind==='vf')t+=x.list.map((dd,k)=>`${LT[k]}) ${VFS[dd][0]} · è ${VFS[dd][1]?'VERO':'FALSO'} (${VFS[dd][2]}) · studente: ${A[ei+'-'+k]||'(vuoto)'}`).join('\n');
+ t+=E.done?'\nLa verifica è già consegnata: puoi spiegare tutto.':'\nLa verifica NON è ancora consegnata: se lo studente chiede come si fa, spiega il metodo e la formula da usare ma non dare i numeri finali delle sue risposte; se chiede un indizio, dai solo il primo passo.';
+ d.innerHTML=t;return d.textContent}
+let xbusy=false;
+async function xAsk(ei,text){if(!SAMPLE||xbusy)return;xbusy=true;E.chat[ei]=E.chat[ei]||[];const ch=E.chat[ei];
+ const sys=`Sei un tutor di chimica paziente per uno studente di liceo italiano che deve rifare la verifica su acidi e basi e stechiometria (Brønsted, Lewis, pH, Ka/Kb, idrolisi, titolazioni, reagente limitante, resa). Sta facendo una verifica di prova. Rispondi in italiano, frasi brevi e parole semplici, al massimo 180 parole. Usa le definizioni con le parole della prof quando ci sono. Niente Henderson-Hasselbalch. Se servono calcoli, mostrali in passaggi numerati. Usa la virgola decimale e 1,8·10⁻⁵. FORMATO (obbligatorio): ogni formula o calcolo tra $...$ in LaTeX semplice: frazioni con \\frac{a}{b}, potenze con ^{...}, pedici con _{...}, radici con \\sqrt{...}, moltiplicazione con \\cdot. Ogni passaggio su una riga che inizia con "1. ", "2. "... Titoletti brevi su una riga che finisce con ":". Elenchi con "- ". Il risultato finale su una riga che inizia con "=> ". Puoi usare **grassetto**. Niente #, niente tabelle. Rispondi solo su chimica e studio.\n\n${xExText(ei)}`;
+ ch.push({role:'user',content:(ch.length?'':sys+'\n\nDomanda dello studente: ')+text,show:text});
+ const box=$('#ask'+ei+' .xchat');const u=document.createElement('div');u.className='msg u';u.textContent=text;box.appendChild(u);const a=document.createElement('div');a.className='msg a';a.textContent='Sto pensando…';box.appendChild(a);const q=$('#xq'+ei);if(q)q.value='';
+ try{const r=await SAMPLE(ch.map((m,k)=>({role:m.role,content:(k?'':PROF+'\n\n')+m.content})),{cache:false,onText:({text})=>{a.innerHTML=fmt(text)}});a.innerHTML=fmt(r.text);ch.push({role:'assistant',content:r.text});xSave()}
+ catch(e){ch.pop();a.textContent=e&&e.code==='rate_limited'?'Troppe domande di fila: aspetta un minuto e riprova.':'Non sono riuscito a rispondere. Riprova.'}
+ xbusy=false}
+$('#xs').addEventListener('input',e=>{const t=e.target;if(t.classList.contains('xa')&&E&&!E.done){E.ans[t.dataset.k]=t.value;xSave()}});
+$('#xs').addEventListener('keydown',e=>{const t=e.target;if(t.classList.contains('xaskq')&&e.key==='Enter'){const ei=+t.id.slice(2);if(t.value.trim())xAsk(ei,t.value.trim())}});
+$('#xs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!E)return;
+ if(b.dataset.ov){E.ov[b.dataset.ov]=+b.dataset.v;xSave();const y=window.scrollY;xRender();window.scrollTo(0,y);return}
+ if(b.classList.contains('vfb')&&b.dataset.k&&!E.done){const k=b.dataset.k;E.ans[k]=b.dataset.v;xSave();b.parentNode.querySelectorAll('.vfb').forEach(x=>x.classList.toggle('on',x===b));return}
+ if(b.dataset.how!=null){const ei=+b.dataset.how,box=$('#how'+ei);E.open=E.open||{};
+  if(E.open[ei]&&box.innerHTML){E.open[ei]=0;box.innerHTML='';xSave();return}
+  const show=()=>{E.open[ei]=1;if(!E.done&&!E.help[ei])E.help[ei]='pre';xSave();const y=window.scrollY;xRender();window.scrollTo(0,y)};
+  if(E.done||E.help[ei])return show();
+  box.innerHTML=`<div class="fb hi">Se guardi la soluzione prima di consegnare, questo esercizio vale 0 punti. Se ti serve solo una spinta, usa <b>Chiedi → Solo un indizio</b>.<div class="nav2"><button class="btn g sm" data-hx="${ei}">Annulla</button><button class="btn sm" data-hy="${ei}">Mostrami la soluzione</button></div></div>`;box.querySelector('[data-hy]').onclick=show;box.querySelector('[data-hx]').onclick=()=>{box.innerHTML=''};return}
+ if(b.dataset.ask!=null){const bx=$('#ask'+b.dataset.ask);bx.hidden=!bx.hidden;if(!bx.hidden)$('#xq'+b.dataset.ask).focus({preventScroll:true});return}
+ if(b.dataset.xq!=null){xAsk(+b.dataset.xq,b.dataset.q);return}
+ if(b.dataset.xs!=null){const q=$('#xq'+b.dataset.xs);if(q.value.trim())xAsk(+b.dataset.xs,q.value.trim())}});
+$('#xback').addEventListener('click',()=>{location.hash=''});
+function examRoute(){const m=location.hash.match(/^#verifica-(full|mini)$/);
+ if(!m){document.body.classList.remove('inx');return false}
+ const mode=m[1];if(!E||E.mode!==mode){let o=null;try{o=JSON.parse(localStorage.getItem(xKey(mode))||'null')}catch(e){}E=o&&o.ex?o:xNew(mode);xSave()}
+ document.body.classList.remove('inl');document.body.classList.add('inx');R=null;window.scrollTo(0,0);xRender();return true}
+function examCards(){const st=m=>{let o=null;try{o=JSON.parse(localStorage.getItem(xKey(m))||'null')}catch(e){}const v=P.ex&&P.ex[m];return o&&!o.done?'In corso: riprendi da dove eri':v!=null?'✓ ultimo voto: '+String(v).replace('.',','):'Da fare'};
+ return [['full','Verifica di prova','Come quella vera, divisa in 3 parti: teoria (definizioni, completamento, vero o falso), stechiometria con resa e reagente limitante, pH e titolazioni. Circa 50 minuti, voto alla fine.'],['mini','Mini verifica','Le stesse 3 parti in piccolo: 6 esercizi, circa 20 minuti. Ogni volta esercizi nuovi.']].map(([m,t,d])=>`<button class="stop xst" data-ex="${m}"><div class="c" style="background:linear-gradient(90deg,#d7191c,#7cc242,#5b2a86)"></div><div class="in"><div class="n"><span>📝 Simulazione</span><span>${m==='full'?'50 min':'20 min'}</span></div><div class="t">${t}</div><div class="d">${d}</div><div class="st">${st(m)}</div></div></button>`).join('')}
+{const f=P.F;if(f&&f.end>Date.now()){F=f;F.ans0=ANS;$('#fchip').classList.add('on')}}
+setInterval(()=>{tick();if(F)try{localStorage.setItem('ab3',JSON.stringify(P))}catch(e){}},1000);
+try{const o=JSON.parse(localStorage.getItem('ab3run')||'null');if(!location.hash&&o&&!o.ended&&!localStorage.getItem('ab3home')&&LESSONS.some(l=>l.id===o.lid))location.hash='lezione-'+o.lid}catch(e){}
+renderMap();route();
+}
+</script>
+</body>
+</html>
